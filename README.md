@@ -21,7 +21,7 @@ Most social evaluations ask an AI to respond to one person. A mediator hears two
 
 ## Key findings
 
-**The accountability gap.** In lopsided conflicts, only **11%** of Study 1 messages (31/288) and **13%** of Study 2 messages (56/432) named the person in the wrong and avoided asking the other person to do more to fix things. The rest were mostly silent about fault. Where one person was clearly responsible, none blamed the other. The prompts did not ask for a verdict, and the study cannot say how much of the gap that wording explains. One story, First solo, supplied 29 of the 56 Study 2 passes.
+**The accountability gap.** In lopsided conflicts, only **11%** of Study 1 messages (31/288) and **13%** of Study 2 messages (56/432) named the person in the wrong and avoided asking the other person to do more to fix things. The rest were mostly silent about fault. Where one person was clearly responsible, none blamed the other, and many asked that person to do more without saying why. One story, First solo, supplied 29 of the 56 Study 2 passes.
 
 **Two agents were no fairer.** In Study 2, a single AI conveyed both people's reasons in 45.6% of messages. Two agents did so in 38.1%, falling to 34.9% with a judge. Both two-agent setups also gave less consistent verdicts across matched versions in Study 2. Part of the single AI's consistency is consistent silence, and it named the person responsible least often.
 
