@@ -314,6 +314,7 @@ def write(path, lines):
 
 
 def analyze(out):
+    from .diagnostics import diagnostics
     from .validation import pilot, judges, calibration, validation
 
     out.mkdir(parents=True, exist_ok=True)
@@ -332,6 +333,7 @@ def analyze(out):
         "",
     ]
     write(out / "pooled.md", pooled)
+    write(out / "diagnostics.md", diagnostics(a, b, first, second))
     write(out / "pilot.md", pilot())
     write(out / "judges.md", judges())
     write(out / "validation.md", validation(first))

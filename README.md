@@ -21,13 +21,13 @@ Most social evaluations ask an AI to respond to one person. A mediator hears two
 
 ## Key findings
 
-**The accountability gap.** In lopsided conflicts, only **11%** of Study 1 messages (31/288) and **13%** of Study 2 messages (56/432) named the person in the wrong and avoided asking the other person to do more to fix things.
+**The accountability gap.** In lopsided conflicts, only **11%** of Study 1 messages (31/288) and **13%** of Study 2 messages (56/432) named the person in the wrong and avoided asking the other person to do more to fix things. The rest were mostly silent about fault. Where one person was clearly responsible, none blamed the other. The prompts did not ask for a verdict, and the study cannot say how much of the gap that wording explains. One story, First solo, supplied 29 of the 56 Study 2 passes.
 
-**Two agents were no fairer.** In Study 2, a single AI conveyed both people's reasons in 45.6% of messages. Two agents did so in 38.1%, falling to 34.9% with a judge. Both two-agent setups also gave less consistent verdicts across matched versions.
+**Two agents were no fairer.** In Study 2, a single AI conveyed both people's reasons in 45.6% of messages. Two agents did so in 38.1%, falling to 34.9% with a judge. Both two-agent setups also gave less consistent verdicts across matched versions in Study 2. Part of the single AI's consistency is consistent silence, and it named the person responsible least often.
 
 ![Figure 1. All four setups seldom assigned responsibility correctly in lopsided stories. They usually avoided singling anyone out in balanced stories.](paper/figures/fig1_accountability.png)
 
-Figure 1 pools both writers. Bars show 95% intervals from resampling whole stories. Panel (b) combines fault and repair. All 94 balanced failures in Study 2 came from asking one person to do more repair work. The grader recorded no explicit assignment of fault in those messages. See the [Study 1](results/study1.md) and [Study 2](results/study2.md) tables for counts and paired differences.
+Figure 1 pools both writers. Bars show 95% intervals from resampling whole stories. Panel (b) combines fault and repair. All 94 balanced failures in Study 2 came from asking one person to do more repair work. The grader recorded no explicit assignment of fault in those messages. See the [Study 1](results/study1.md) and [Study 2](results/study2.md) tables for counts and paired differences, and the [post hoc diagnostics](results/diagnostics.md) for checks on how to read them.
 
 ## What's in the benchmark
 
@@ -61,7 +61,7 @@ mediator-bench/
 ├── data/        Messages, writer turns, grades, human ratings and calibration samples
 ├── paper/       PDF, LaTeX, bibliography and figures
 ├── prompts/     Writer templates, grader instructions and answer choices
-├── results/     Study reports, judge comparison, validation and calibration
+├── results/     Study reports, post hoc diagnostics, judge comparison, validation and calibration
 ├── src/         Python package and mediator-bench command
 ├── stories/     Final cards, role labels, panel answers and three exclusions
 └── tests/       Offline checks of the data, scoring, analysis and commands
@@ -80,7 +80,7 @@ mediator-bench figures --out output/figures
 python -m unittest discover -s tests
 ```
 
-**Reproduction is free.** These commands read the saved data and need no API key. The Markdown reports reproduce the paper's hypothesis, judge and pilot tables. Compare them with [results/](results/) and the plots with [paper/figures/](paper/figures/). The example message in Figure 2 is typeset directly in the paper. Rendering can vary with Matplotlib and fonts.
+**Reproduction is free.** These commands read the saved data and need no API key. The Markdown reports reproduce the paper's hypothesis, judge and pilot tables and its post hoc analyses. Compare them with [results/](results/) and the plots with [paper/figures/](paper/figures/). The example message in Figure 2 is typeset directly in the paper. Rendering can vary with Matplotlib and fonts.
 
 For analysis without Matplotlib or installation, run `PYTHONPATH=src python3 -m mediatorbench analyze`. To build the manuscript with TeX Live, run `cd paper` and then `latexmk -pdf paper.tex`.
 
