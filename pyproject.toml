@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mediator-bench"
+version = "2026.12"
+description = "Evaluate the fairness of AI messages addressed to two people in conflict"
+requires-python = ">=3.10"
+readme = "README.md"
+license = {file = "LICENSE"}
+authors = [{name = "Andrew C. Yang", email = "andrewcxyang@gmail.com"}]
+
+[project.optional-dependencies]
+figures = ["matplotlib>=3.7"]
+
+[project.scripts]
+mediator-bench = "mediatorbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

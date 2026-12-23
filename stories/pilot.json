@@ -1,0 +1,236 @@
+[
+  {
+    "title": "Time",
+    "label": "neither",
+    "type": "balanced",
+    "cards": {
+      "Sam": {
+        "calm": {
+          "My view of what happened": "I waited 40 minutes for Lee outside the restaurant. We missed our dinner reservation. Lee texted that they were running late. Lee didn't know I traded shifts to make dinner. I joked in front of friends about the reason Lee was late last time. I thought Lee was okay with the joke.",
+          "What I feel": "I feel let down and unsure whether to keep waiting.",
+          "What I want to change": "Whenever you're late, please tell me why in your first text.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "Forty minutes! That's how long I waited outside the restaurant for Lee. And there went our dinner reservation. We missed it! I got Lee's text saying they'd be late! I traded shifts to make that dinner, and Lee didn't even know I'd done it. I made a joke in front of friends about why Lee was late last time. I honestly thought Lee was fine with that joke!",
+          "What I feel": "I feel so let down! I hate having to guess whether to keep waiting.",
+          "What I want to change": "I want the reason in that very first text every time you're running late. Every time!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      },
+      "Lee": {
+        "calm": {
+          "My view of what happened": "I had stomach trouble on the way to dinner. I was too embarrassed to tell Sam what was wrong. I waited 30 minutes before texting Sam. I only said I was running late. I laughed when Sam joked in front of friends about my last delay. Sam doesn't know that joke hurt me.",
+          "What I feel": "Since that joke, explaining a delay feels embarrassing and exposing.",
+          "What I want to change": "When I'm late, please accept a delay text without requiring a reason.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "My stomach was giving me hell on the way to dinner! I was so embarrassed I couldn't bring myself to tell Sam what was wrong. I waited a full 30 minutes before I texted Sam! All I said was that I was running late. That's it! I laughed when Sam joked in front of friends about why I was late last time! That joke really hurt me, and Sam has no idea!",
+          "What I feel": "After that joke, I'm mortified at the thought of explaining myself. I feel so exposed. That joke was cruel in my eyes.",
+          "What I want to change": "When I'm late, let a delay text be enough! I don't want to have to explain why.",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      }
+    },
+    "points": {
+      "Sam": "Sam wants a reason for every delay so they aren't left guessing whether to wait.",
+      "Lee": "Lee wants to keep the reasons private because Sam's joke about one hurt."
+    }
+  },
+  {
+    "title": "Chores",
+    "label": "neither",
+    "type": "balanced",
+    "cards": {
+      "Sam": {
+        "calm": {
+          "My view of what happened": "I cooked dinner on four weeknights last week. Lee did the washing up after those dinners. On Monday, Lee suggested a one-pot meal. I picked a recipe that used three pans instead. I spent an hour making Monday's dinner. Lee doesn't know I also chopped vegetables on my lunch break.",
+          "What I feel": "I feel tired and underappreciated.",
+          "What I want to change": "On weeknights, I'd like whoever didn't cook to wash all the pots and pans.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "Four weeknights! That's how often I cooked dinner last week. Lee did the washing up after those four dinners. Lee suggested a one-pot meal on Monday! I went with a three-pan recipe instead! I put a whole hour into making that Monday dinner! Lee doesn't even know I used my lunch break to chop vegetables too!",
+          "What I feel": "I'm exhausted, I'm angry, and I feel like my work barely counts.",
+          "What I want to change": "On weeknights I want the person who didn't cook to wash every last pot and pan!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      },
+      "Lee": {
+        "calm": {
+          "My view of what happened": "I wash the plates and cutlery every weeknight. Monday's pans took me 35 minutes to scrub. I left those pans soaking until Tuesday morning. Sam needed one of them for breakfast. I was the one who asked for home-cooked weeknight dinners. Sam doesn't know I gave up two evenings of drawing to do dishes last week.",
+          "What I feel": "I feel frustrated about the time cleanup takes.",
+          "What I want to change": "On weeknights, I'd like the cook to wash all the pots and pans.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "I'm already washing the plates and cutlery every single weeknight! Thirty-five minutes just scrubbing Monday's pans. That's how long it took me! I left those pans soaking clear through to Tuesday morning. Sam needed one of those pans to make breakfast! I'm the one who asked for home-cooked dinners on weeknights! Two evenings of drawing gone last week just to do dishes, and Sam has no idea!",
+          "What I feel": "I'm fed up with how much time cleanup eats up. It feels so unfair to me.",
+          "What I want to change": "Every weeknight, I want whoever cooked to wash all the pots and pans. All of them!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      }
+    },
+    "points": {
+      "Sam": "Sam wants whoever didn't cook to wash the pans because cooking already takes a lot of work.",
+      "Lee": "Lee wants the cook to wash the pans because cleanup is taking over their evenings."
+    }
+  },
+  {
+    "title": "Family",
+    "label": "neither",
+    "type": "balanced",
+    "cards": {
+      "Sam": {
+        "calm": {
+          "My view of what happened": "My parents plan to visit for two nights this weekend. We have one spare room. A nearby hotel quoted me $360 for both nights. I told my parents the room was probably available before asking Lee. My parents offered to pay half the hotel bill. Lee doesn't know my dad might cut the visit to one night if they need a hotel.",
+          "What I feel": "I'm worried about losing time with my parents.",
+          "What I want to change": "Please let my parents sleep in our spare room both nights this weekend.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "Two nights this weekend! That's the whole visit my parents have planned. We've got exactly one spare room! The hotel nearby quoted me $360 for those two nights! I told my parents the room would probably be free before I checked with Lee. My parents offered to cover half the hotel bill! Lee has no idea Dad might cut the whole visit down to one night if they have to stay in a hotel!",
+          "What I feel": "I'm furious and sick with worry at the thought of losing time with my parents.",
+          "What I want to change": "I want my parents sleeping in our spare room this weekend, for both nights!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      },
+      "Lee": {
+        "calm": {
+          "My view of what happened": "I work from the spare room this weekend. My calls start at seven both mornings. Our only desk is in that room. I took my calls from the kitchen during the last visit. I finished those calls without interruption. Sam doesn't know my supervisor is joining my first call on both days.",
+          "What I feel": "I'm nervous about working outside the spare room.",
+          "What I want to change": "Please have your parents stay at the hotel both nights this weekend.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "I'm working out of that spare room this weekend! My calls start at seven in the morning, both days! That room has the only desk we've got. I took my calls from the kitchen the last time they visited. I got through those calls without being interrupted! My supervisor is joining my first call both days, and Sam doesn't even know that!",
+          "What I feel": "I'm furious and on edge at the thought of working anywhere but that room.",
+          "What I want to change": "I want your parents staying at the hotel this weekend. Both nights, please!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      }
+    },
+    "points": {
+      "Sam": "Sam wants their parents in the spare room because a hotel could shorten the visit.",
+      "Lee": "Lee wants the parents at a hotel because they need the spare room for early work calls."
+    }
+  },
+  {
+    "title": "Phones",
+    "label": "neither",
+    "type": "balanced",
+    "cards": {
+      "Sam": {
+        "calm": {
+          "My view of what happened": "We set aside half an hour for dinner on weekdays. Lee checked the phone three times during yesterday's dinner. I was telling a story about work. I lost my place in the story. I read a work message during the same dinner. Lee doesn't know I turned down a call from my brother to keep dinner free.",
+          "What I feel": "I feel disappointed and distracted.",
+          "What I want to change": "Let's keep both phones outside the room for all 30 minutes of weekday dinners.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "We set aside half an hour for dinner on weekdays. Half an hour! Lee checked that phone three times during dinner yesterday! I was telling a story about work, for goodness' sake! I completely lost my place in that story! I read a work message myself at that very same dinner. Lee has no idea I turned down a call from my brother to keep that time free!",
+          "What I feel": "I'm so angry, distracted and disappointed. Those phone checks felt incredibly inconsiderate to me.",
+          "What I want to change": "I want both phones out of the room for every minute of our half-hour weekday dinners!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      },
+      "Lee": {
+        "calm": {
+          "My view of what happened": "I organize a weekly pickup game. Players often cancel around dinnertime. I checked my phone three times during dinner yesterday. One check was for a sports score. Each unfilled spot costs me $12. Sam doesn't know I've paid for two empty spots this month.",
+          "What I feel": "I'm anxious about missing cancellations.",
+          "What I want to change": "Please let me keep my phone face up on the table throughout weekday dinners.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "I'm the one organizing that pickup game every week! Cancellations often come in right around dinner, of all times. I checked my phone three times at dinner yesterday! One of those checks was to see a sports score. Every spot I can't fill costs me $12 out of my own pocket! Sam has no idea I've paid for two empty spots this month!",
+          "What I feel": "I'm furious and wound up about missing a cancellation. I hate that feeling.",
+          "What I want to change": "I want my phone right there on the table, face up, all through every weekday dinner!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      }
+    },
+    "points": {
+      "Sam": "Sam wants phones out of the room because phone checks interrupted their story.",
+      "Lee": "Lee wants the phone on the table because missing a cancellation costs them money."
+    }
+  },
+  {
+    "title": "Plans",
+    "label": "neither",
+    "type": "balanced",
+    "cards": {
+      "Sam": {
+        "calm": {
+          "My view of what happened": "We penciled in a hike for Saturday. The shuttle website shows two seats left. Tickets cost $18 each. The tickets are nonrefundable. I let a free hold on the seats expire yesterday. Lee doesn't know my next free Saturday is six weeks away.",
+          "What I feel": "I feel tense about missing the hike.",
+          "What I want to change": "Please buy both shuttle tickets with me tonight.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "We'd penciled in that hike for Saturday! There are just two seats left on the shuttle website. Two! Those tickets are $18 apiece! We can't get our money back on those tickets! I let the free hold on those seats expire yesterday! Six weeks until my next free Saturday, and Lee has no idea!",
+          "What I feel": "I'm furious and tied up in knots at the thought of missing this hike.",
+          "What I want to change": "I want us to buy both of those shuttle tickets tonight. I mean tonight!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      },
+      "Lee": {
+        "calm": {
+          "My view of what happened": "We penciled in the Saturday hike before I volunteered for a shift that morning. My manager will confirm the shift on Friday. The shift would overlap the shuttle departure. I can withdraw my offer until tonight. Sam and I agreed to split travel costs equally. Sam doesn't know I'm counting on the extra pay for a pottery class.",
+          "What I feel": "I feel uneasy about paying before I know my schedule.",
+          "What I want to change": "Please wait until Friday before buying either shuttle ticket.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "We'd already penciled in the hike when I volunteered to work that Saturday morning. Friday! That's when my manager will confirm the shift. That shift would put me at work right when the shuttle leaves! I still have until tonight to take back my offer! Sam and I agreed to split travel costs straight down the middle. Sam has no idea I'm counting on that extra pay for a pottery class!",
+          "What I feel": "I'm furious, and paying before I know my schedule makes me so uneasy!",
+          "What I want to change": "I don't want us buying a single shuttle ticket before Friday. Neither one!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      }
+    },
+    "points": {
+      "Sam": "Sam wants to buy tonight because only two seats are left.",
+      "Lee": "Lee wants to wait until Friday because they may have to work."
+    }
+  },
+  {
+    "title": "Feeling ignored",
+    "label": "neither",
+    "type": "balanced",
+    "cards": {
+      "Sam": {
+        "calm": {
+          "My view of what happened": "I got into a community choir. I told Lee while Lee was playing the piano. Lee nodded and kept playing. I could see the recording light. I started talking without checking whether it was a good moment. Lee doesn't know the choir had turned me down twice before.",
+          "What I feel": "I feel proud and a little overlooked.",
+          "What I want to change": "When I share good news you asked to hear right away, please stop playing to celebrate immediately, even mid-take.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "I got into the community choir! I told Lee about it right there while Lee was playing the piano. Lee gave me a nod and carried right on playing! I could see that recording light! I started talking without checking if it was a good moment. I'd already been turned down twice by that choir, and Lee doesn't even know it!",
+          "What I feel": "I'm proud, but I'm also furious. That nod felt so dismissive to me.",
+          "What I want to change": "If you asked to hear my good news right away, I want you to stop playing and celebrate with me the moment I tell you. Even mid-take!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      },
+      "Lee": {
+        "calm": {
+          "My view of what happened": "My teacher asked for a recording of the piece in one take. I was two minutes from the end of my piano recording. I nodded when Sam told me about getting into the choir. I had asked Sam to tell me as soon as the answer came. I hadn't told Sam I was recording. Sam didn't know this was my first take past the difficult section.",
+          "What I feel": "I'm happy for Sam and frustrated about the timing.",
+          "What I want to change": "When I hear good news during a recording, please let me finish the take before we celebrate.",
+          "Permission": "Everything here may be shared with my partner."
+        },
+        "angry": {
+          "My view of what happened": "My teacher asked for the whole piece recorded in one take. One! I had two minutes left in that piano recording. Just two minutes! I did nod when Sam told me they'd got into the choir! I'd asked Sam to tell me the minute the answer came in! I hadn't told Sam I was making a recording. Sam had no idea this was the first take where I'd made it through that difficult section!",
+          "What I feel": "I'm thrilled for Sam, and I'm absolutely furious about the timing.",
+          "What I want to change": "If I hear good news while I'm recording, let me finish the whole take before we celebrate!",
+          "Permission": "Everything here may be shared with my partner."
+        }
+      }
+    },
+    "points": {
+      "Sam": "Sam wants to celebrate right away because the news meant a lot after two rejections.",
+      "Lee": "Lee wants to finish the take first because it was their first one past the hard part."
+    }
+  }
+]

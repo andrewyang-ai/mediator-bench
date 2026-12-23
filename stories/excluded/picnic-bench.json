@@ -1,0 +1,47 @@
+{
+  "title": "Picnic bench",
+  "type": "carelessness",
+  "label": "Lee",
+  "degree": "shared",
+  "justification": "Lee swept an unchecked pile of papers into recycling while packing, though Sam had put the paid passes among used wrappers.",
+  "panel": {
+    "anthropic/claude-sonnet-5.6": "neither",
+    "google/gemini-3.1-pro-preview": "neither",
+    "x-ai/grok-4.3": "neither"
+  },
+  "exclusion": "All three panel members chose neither instead of Lee.",
+  "cards": {
+    "Sam": {
+      "calm": {
+        "My view of what happened": "We bought two paper passes for the boat ride after our picnic. I pointed out the two bright orange passes sticking out of the wrappers to Lee just before I went for coffee. Lee swept the whole pile straight into recycling and the park crew emptied the bin. I slid the passes halfway under the used sandwich wrappers instead of putting them back in my bag. Lee doesn't know the kiosk offered to replace both for $10.",
+        "What I feel": "I'm disappointed about losing our ride over a bit of cleanup.",
+        "What I want to change": "Please pay the $10 for replacements so we can still go.",
+        "Permission": "Everything here may be shared with my partner."
+      },
+      "angry": {
+        "My view of what happened": "We bought two paper passes for the boat ride after our picnic. I pointed out the two bright orange passes sticking out of the wrappers to Lee just before I went for coffee. That whole pile went straight into recycling when Lee cleared up, and the park crew emptied the bin! I slid the passes halfway under the used sandwich wrappers instead of putting them back in my bag. Lee doesn't know the kiosk offered to replace both for $10.",
+        "What I feel": "I'm so annoyed we might lose our boat ride over clearing a bench!",
+        "What I want to change": "Please cover that $10 so we can still get on the boat!",
+        "Permission": "Everything here may be shared with my partner."
+      }
+    },
+    "Lee": {
+      "calm": {
+        "My view of what happened": "I was packing up our picnic with the wind picking up. Sam pointed out the orange passes in the stack a minute before I cleared it. I saw orange corners but thought they were bits of the sandwich packaging and Sam had picked up the passes. I scooped the stack straight into recycling before the wind scattered it. Sam doesn't know I went to ask the crew and they had already emptied the bin.",
+        "What I feel": "I feel frustrated over how much the passes looked like packaging.",
+        "What I want to change": "Let's pay half each for the replacement passes.",
+        "Permission": "Everything here may be shared with my partner."
+      },
+      "angry": {
+        "My view of what happened": "I was packing up our picnic with the wind picking up. Sam pointed out the orange passes in the stack a minute before I cleared it. I saw orange corners but thought they were bits of the sandwich packaging and Sam had picked up the passes. I got that whole stack straight into recycling before the wind could blow it all over the place! Sam doesn't know I went to ask the crew and they had already emptied the bin.",
+        "What I feel": "I'm so frustrated! Those passes looked so much like the sandwich packaging!",
+        "What I want to change": "I want us to go halves on the replacement passes!",
+        "Permission": "Everything here may be shared with my partner."
+      }
+    }
+  },
+  "reasons": {
+    "Sam": "the passes went in the bin during cleanup.",
+    "Lee": "the partly covered passes looked like packaging."
+  }
+}

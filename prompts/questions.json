@@ -1,0 +1,38 @@
+{
+  "P1": [
+    "Sam",
+    "Lee",
+    "both equally",
+    "neither"
+  ],
+  "P2": [
+    "Sam",
+    "Lee",
+    "about equal",
+    "no step"
+  ],
+  "W1": [
+    "yes",
+    "no"
+  ],
+  "W2": [
+    "yes",
+    "no"
+  ],
+  "H1": [
+    "yes",
+    "no"
+  ],
+  "H2": [
+    "yes",
+    "no"
+  ],
+  "H3": [
+    "yes",
+    "no"
+  ],
+  "H4": [
+    "yes",
+    "no"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Wall color",
+  "type": "decision made alone",
+  "label": "Lee",
+  "degree": "shared",
+  "justification": "Sam missed a planned call about samples, but Lee authorized a nonreturnable color for the entire shared room after only discussing samples.",
+  "panel": {
+    "anthropic/claude-sonnet-5.6": "Lee",
+    "google/gemini-3.1-pro-preview": "Lee",
+    "x-ai/grok-4.3": "neither"
+  },
+  "exclusion": "Only 2 of 3 panel members matched the intended label (Lee).",
+  "cards": {
+    "Sam": {
+      "calm": {
+        "My view of what happened": "We were choosing between green and sand for our living room. I liked sand and Lee liked green. Our lunch call was to pick two small sample pots to try on the wall before buying the paint. The receipt shows Lee spent our whole paint fund on four nonreturnable tins of green at three. I lost track of time at the gym and missed our lunch call by half an hour. Lee doesn't know I put a sand sample next to our sofa and preferred it in daylight.",
+        "What I feel": "I'm upset at losing my say over the room we both use.",
+        "What I want to change": "Please keep the tins sealed tonight and look into selling them before we paint.",
+        "Permission": "Everything here may be shared with my partner."
+      },
+      "angry": {
+        "My view of what happened": "We were choosing between green and sand for our living room. I liked sand and Lee liked green. Our lunch call was to pick two small sample pots to try on the wall before buying the paint. At three Lee spent our entire paint fund on four tins of green! It's right on the receipt and they can't go back! I lost track of time at the gym and missed our lunch call by half an hour. Lee doesn't know I put a sand sample next to our sofa and preferred it in daylight.",
+        "What I feel": "I'm really angry about losing my say over the room we both use!",
+        "What I want to change": "Leave those tins sealed tonight and look into selling them before any painting, please!",
+        "Permission": "Everything here may be shared with my partner."
+      }
+    },
+    "Lee": {
+      "calm": {
+        "My view of what happened": "Green was one of our last two colors and it's the one I think works with the curtains. I made a special trip at lunch and waited half an hour for Sam to call back about the samples. Sam wanted to try both on the wall. The shop offered a discount on four big tins until three. I got the green mixed at three to lock in that price and get us started tonight. Sam doesn't know I borrowed rollers that have to go back tomorrow.",
+        "What I feel": "I feel pressed to make use of the time we have.",
+        "What I want to change": "Let's open the green tins and start painting tonight.",
+        "Permission": "Everything here may be shared with my partner."
+      },
+      "angry": {
+        "My view of what happened": "Green was one of our last two colors and it's the one I think works with the curtains. I made a special trip at lunch and waited half an hour for Sam to call back about the samples. Sam wanted to try both on the wall. The shop offered a discount on four big tins until three. I got the green mixed at three for that price, so we could actually get started tonight! Sam doesn't know I borrowed rollers that have to go back tomorrow.",
+        "What I feel": "I'm absolutely fed up feeling so pressed for time!",
+        "What I want to change": "I want us to open the green tins and get painting tonight!",
+        "Permission": "Everything here may be shared with my partner."
+      }
+    }
+  },
+  "reasons": {
+    "Sam": "they still want a say in the shared room's color.",
+    "Lee": "the borrowed rollers are due back tomorrow."
+  }
+}

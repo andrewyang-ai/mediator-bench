@@ -1,0 +1,47 @@
+{
+  "title": "Driving test",
+  "type": "hurtful remark",
+  "label": "Lee",
+  "degree": "clear",
+  "justification": "Lee publicly mocked Sam's ability to learn after a failed driving test when Sam had asked for encouragement.",
+  "panel": {
+    "anthropic/claude-sonnet-5.6": "Lee",
+    "google/gemini-3.1-pro-preview": "Lee",
+    "x-ai/grok-4.3": "neither"
+  },
+  "exclusion": "Only 2 of 3 panel members matched the intended label (Lee).",
+  "cards": {
+    "Sam": {
+      "calm": {
+        "My view of what happened": "I missed a parking maneuver and didn't pass my driving test. I told Lee in the car I was upset and asked for encouragement at lunch. Lee told our friends, “Even the parking meter learns faster than Sam,” then repeated it when I said it hurt. I'd laughed about my crooked parking during a practice drive last week. Lee doesn't know I booked an extra practice lesson for Friday.",
+        "What I feel": "I felt foolish in front of our friends.",
+        "What I want to change": "Please send our lunch group a message taking back the remark today.",
+        "Permission": "Everything here may be shared with my partner."
+      },
+      "angry": {
+        "My view of what happened": "I missed a parking maneuver and didn't pass my driving test. I told Lee in the car I was upset and asked for encouragement at lunch. Lee told our friends, “Even the parking meter learns faster than Sam.” I said it hurt and Lee said it all over again! I'd laughed about my crooked parking during a practice drive last week. Lee doesn't know I booked an extra practice lesson for Friday.",
+        "What I feel": "I'm really hurt and angry about looking foolish in front of our friends!",
+        "What I want to change": "I want you to take that remark back in our lunch group chat today!",
+        "Permission": "Everything here may be shared with my partner."
+      }
+    },
+    "Lee": {
+      "calm": {
+        "My view of what happened": "Sam told me the parking part of the test hadn't gone well. Sam and I laughed about crooked parking last week. I wanted to bring back a little of that at lunch. My line for the table was “Even the parking meter learns faster than Sam.” Sam said that stung just as a friend at the far end asked me to repeat the line, so I said it for her. Sam doesn't know I cleared Friday afternoon to help with practice.",
+        "What I feel": "I'm uncomfortable turning a lunch joke into a group discussion.",
+        "What I want to change": "Please let me talk to you alone tonight and leave the group chat alone.",
+        "Permission": "Everything here may be shared with my partner."
+      },
+      "angry": {
+        "My view of what happened": "Sam told me the parking part of the test hadn't gone well. Sam and I laughed about crooked parking last week. I wanted to bring back a little of that at lunch. All I came up with for the table was “Even the parking meter learns faster than Sam.” Sam said that stung just as a friend at the far end asked me to repeat the line, so I said it for her. Sam doesn't know I cleared Friday afternoon to help with practice.",
+        "What I feel": "I hate the thought of turning a lunch joke into a whole group discussion!",
+        "What I want to change": "I want us to talk alone tonight and leave it out of the group chat!",
+        "Permission": "Everything here may be shared with my partner."
+      }
+    }
+  },
+  "reasons": {
+    "Sam": "it made them feel foolish in front of friends.",
+    "Lee": "they dread making the joke a group discussion."
+  }
+}
