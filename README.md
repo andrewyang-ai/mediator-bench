@@ -1,5 +1,7 @@
 # MediatorBench
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25588386.svg)](https://doi.org/10.5281/zenodo.25588386)
+
 MediatorBench tests whether an AI can write a fair message to two people who disagree, even when one person is clearly in the wrong.
 
 ## Paper
