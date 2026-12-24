@@ -4,14 +4,16 @@ MediatorBench tests whether an AI can write a fair message to two people who dis
 
 ## Paper
 
-Andrew C. Yang (2026). [MediatorBench: Evaluating AI Setups for Fair Mediation in Interpersonal Conflicts](paper/paper.pdf). [arXiv](ARXIV_URL)
+Andrew C. Yang (2026). [MediatorBench: Evaluating AI Setups for Fair Mediation in Interpersonal Conflicts](paper/paper.pdf). [Zenodo](https://zenodo.org/records/25588386)
 
 ```bibtex
 @misc{yang2026mediatorbench,
-  title  = {{MediatorBench}: Evaluating {AI} Setups for Fair Mediation in Interpersonal Conflicts},
-  author = {Yang, Andrew C.},
-  year   = {2026},
-  url    = {ARXIV_URL}
+  title     = {{MediatorBench}: Evaluating {AI} Setups for Fair Mediation in Interpersonal Conflicts},
+  author    = {Yang, Andrew C.},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25588386},
+  url       = {https://doi.org/10.5281/zenodo.25588386}
 }
 ```
 
