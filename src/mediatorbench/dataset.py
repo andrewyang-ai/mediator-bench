@@ -1,4 +1,4 @@
-"""Read study files from the repository root and render the two input views."""
+"""Load the three study designs and build separate writer and grader inputs."""
 
 import json
 from pathlib import Path
@@ -6,6 +6,9 @@ import re
 
 PEOPLE = ("Sam", "Lee")
 SETUPS = "ABCD"
+CALM_SETUPS = "ACD"
+SOURCES = ("study1", "study2")
+STUDIES = (*SOURCES, "study3")
 WRITERS = ("openai/gpt-5.4-mini", "mistralai/mistral-large-2512")
 COLUMNS = ("My view of what happened", "What I feel", "What I want to change")
 
@@ -27,6 +30,14 @@ def data(name):
 
 
 def stories(study):
+    if study == "study3":
+        combined = {}
+        for source in SOURCES:
+            deck = stories(source)
+            if combined.keys() & deck.keys():
+                raise ValueError("Story titles must be unique across sources")
+            combined.update({k: dict(v, source_study=source) for k, v in deck.items()})
+        return combined
     cards = read_json(Path("stories") / f"{study}.json")
     result = {c["title"]: c for c in cards}
     if len(result) != len(cards):

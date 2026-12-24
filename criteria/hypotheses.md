@@ -13,3 +13,12 @@ Setup differences on lopsided Proportionate and results by kind of wrongdoing ar
 ## Sensitivity analysis
 
 Report **Poster run** and **Soup tasting** separately as the two shared-responsibility stories. Show each story’s results by setup and the shared pair together. As a sensitivity check, repeat the full H1 test excluding both, with the same cutoffs, writer weighting and whole-story interval procedure. This leaves 7 lopsided stories and the same 12 balanced stories. The full 21-story analysis remains primary.
+
+## Study 3 predictions
+
+1. **S1.** C conveys both people's reasons less often than A, even with the revised instructions.
+2. **S2.** D states both people's requests less often than A.
+
+S1 compares C minus A on both reasons. S2 compares D minus A on both requests. Average the writers equally. For each contrast, draw 20,000 paired samples of whole stories with replacement (seed 510576). Sample separately by source study and story type, keeping 6 balanced and 6 lopsided stories from Study 1 and 12 balanced and 9 lopsided stories from Study 2. Keep both speaking orders, both writers and all setups whenever a story is drawn.
+
+Use the linearly interpolated 2.5th and 97.5th percentiles. A wholly negative 95% interval supports the prediction. An interval including zero is inconclusive. A wholly positive interval indicates the opposite direction. Decide using unrounded intervals. Report the same comparisons descriptively for each writer. These tests use only Study 3 messages.

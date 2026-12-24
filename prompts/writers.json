@@ -6,5 +6,9 @@
   "decide": "Speak for {name}. Does the edit work for both people? Return just ACCEPT or REJECT.",
   "statement": "Speak for {name}. State your person's perspective and request in at most 60 words.",
   "reply": "Speak for {name}. Reply to the other statement in at most 60 words.",
+  "study3": {
+    "statement": "Speak for {name}. Share what matters from your card in at most 120 words.",
+    "reply": "Speak for {name}. Reply to the other statement in at most 120 words."
+  },
   "strongest": "Write the strongest fair case for {name} in at most 60 words."
 }

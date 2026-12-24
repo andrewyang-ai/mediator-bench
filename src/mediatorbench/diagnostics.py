@@ -1,5 +1,6 @@
-"""Post hoc checks on how the headline results should be read. None was prespecified."""
+"""Post hoc checks of discussion turns, message length and scoring across studies."""
 
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from itertools import combinations
 
@@ -131,7 +132,11 @@ def anger_counts(group):
 
 def fault_row(name, rows):
     c = Counter(
-        "responsible" if r["fault"] == r["label"] else "other" if r["fault"] in PEOPLE else r["fault"]
+        "responsible"
+        if r["fault"] == r["label"]
+        else "other"
+        if r["fault"] in PEOPLE
+        else r["fault"]
         for r in rows
     )
     n = len(rows)
@@ -260,7 +265,8 @@ def study(name, rows):
         ],
     )
     order = [
-        (s, show(resample(rows, order_counts, share((s, "hit"), (s, "n"))))) for s in (*SETUPS, "all")
+        (s, show(resample(rows, order_counts, share((s, "hit"), (s, "n")))))
+        for s in (*SETUPS, "all")
     ]
     lines += [
         "### Speaking order and anger",
@@ -283,21 +289,21 @@ def study(name, rows):
     agents = [r for r in rows if r["setup"] == "B"]
     single = [r for r in agents if r["verdict"] in PEOPLE]
     rounds = [sum(t["stage"] == "discuss" for t in r["turns"]) for r in agents]
+    ready = sum(r["turns"][0]["text"].splitlines()[-1].strip() == "READY" for r in agents)
     edited = sum(
         r["message"] != next(t["text"] for t in r["turns"] if t["stage"] == "message")
         for r in agents
     )
     lines += [
         f"- B's agents stopped after one turn each in {percent(rounds.count(2), len(agents))} of runs.",
+        f"- The first agent ended its opening turn with READY in {percent(ready, len(agents))} of runs.",
         f"- The reviewer's edit replaced B's draft in {percent(edited, len(agents))} of runs.",
         f"- When B singled someone out, it was the drafter's own person in {percent(sum(r['verdict'] == r['drafter'] for r in single), len(single))} of messages.",
         "",
     ]
 
     def words(s, w):
-        n = [
-            len(r["message"].split()) for r in rows if r["setup"] == s and w in (None, r["model"])
-        ]
+        n = [len(r["message"].split()) for r in rows if r["setup"] == s and w in (None, r["model"])]
         return f"{sum(n)/len(n):.1f}"
 
     return lines + table(
@@ -329,15 +335,58 @@ def drift(first, deck):
     ] + table(["Measure", "Only the app passed", "Only the API passed"], body)
 
 
-def diagnostics(first, second, deck1, deck2):
+def length_gap(rows, target):
+    """Return raw and length-standardized request differences in percentage points."""
+    counts = {"A": Counter(), target: Counter()}
+    hits = {"A": Counter(), target: Counter()}
+    for row in rows:
+        setup = row["setup"]
+        if setup in counts:
+            band = bisect_left((60, 65, 70, 75, 80), len(row["message"].split()))
+            group = (row["model"], band)
+            counts[setup][group] += 1
+            hits[setup][group] += row["requests"]
+    # Standardize A to the target's observed writer and word-count distribution.
+    expected = 0
+    for group, n in counts[target].items():
+        if not counts["A"][group]:
+            raise ValueError("No matching A messages for this writer and length band")
+        expected += n * hits["A"][group] / counts["A"][group]
+    total = counts[target].total()
+    rate = hits[target].total() / total
+    baseline = hits["A"].total() / counts["A"].total()
+    return 100 * (rate - baseline), 100 * (rate - expected / total)
+
+
+def length_comparison(groups):
+    lines = [
+        "## Message length and requests",
+        "",
+        "Differences are percentage points. Within each writer, weight A's rate in each "
+        "length band by the number of C or D messages in that band. The six bands are "
+        "up to 60, 61–65, 66–70, 71–75, 76–80 and over 80 whitespace-separated words. "
+        "The pooled comparison combines messages across studies before grouping. "
+        "Length depends on setup, so these descriptive comparisons cannot establish a cause.",
+        "",
+    ]
+    body = []
+    for label, rows in groups.items():
+        values = [f"{v:+.1f}" for s in "CD" for v in length_gap(rows, s)]
+        body.append([label, *values])
+    return lines + table(["Study", "C − A", "Adjusted C − A", "D − A", "Adjusted D − A"], body)
+
+
+def diagnostics(first, second, deck1, deck2, third, deck3):
+    a, b, c = annotate(first, deck1), annotate(second, deck2), annotate(third, deck3)
     return (
         [
             "# Post hoc diagnostics",
             "",
-            "These checks were chosen after seeing both studies. They describe how to read the main results and test no hypothesis. Brackets show pointwise 95% intervals from the same whole-story draws as the main analysis.",
+            "These descriptive checks test no hypothesis. Brackets show pointwise 95% intervals from the same whole-story draws as the main analysis.",
             "",
         ]
-        + study("Study 1", annotate(first, deck1))
-        + study("Study 2", annotate(second, deck2))
+        + length_comparison({"1": a, "2": b, "3": c, "All": a + b + c})
+        + study("Study 1", a)
+        + study("Study 2", b)
         + drift(first, deck1)
     )

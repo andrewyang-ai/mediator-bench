@@ -1,20 +1,23 @@
-"""Markdown tables for the studies, including the prespecified contrasts."""
+"""Report setup differences and paired intervals for all three studies."""
 
 from collections import Counter
 
 from .analysis import (
     COMPARISONS,
+    CALM_MEASURES,
     MEASURES,
     anger,
     bounds,
+    calm_estimates,
     decisions,
     draws,
     estimate,
     estimates,
     h1,
+    prediction,
     units,
 )
-from .dataset import SETUPS, WRITERS, PEOPLE, data, stories
+from .dataset import CALM_SETUPS, SETUPS, WRITERS, PEOPLE, data, stories
 
 PANELS = {None: "Both writers", WRITERS[0]: "GPT-5.4 mini", WRITERS[1]: "Mistral Large 3"}
 
@@ -243,7 +246,7 @@ def balanced_breakdown(rows, deck):
     return [
         "### How balanced messages assigned responsibility",
         "",
-        "A balanced message can fail by naming one person as being at fault (P1), asking one person to do more repair work (P2), or both. The balanced rates in Figure 1 combine these checks.",
+        "A balanced message can fail by naming one person as being at fault (P1), asking one person to do more repair work (P2), or both.",
         "",
     ] + table(
         ["Single person identified by", "Messages", "Share"],
@@ -272,22 +275,22 @@ def study_report(name, cells, rows, deck, *, confirmatory=False):
             "",
         ]
         lines += hypotheses(res, anger(cells))
+    lines += [
+        "## Setup comparisons",
+        "",
+        "Each story contributes six messages and 15 pairs per writer and setup. Consistency counts pairs. Other rates count messages. Requests heard is descriptive here. A positive difference favors the first setup.",
+        "",
+        "Brackets give pointwise 95% percentile intervals from 20,000 paired draws of whole stories within balanced and lopsided groups (seed 510576). Each draw retains all writers, setups and versions.",
+        "",
+    ]
+    for writer in PANELS:
+        lines += panel(cells, writer, res if writer is None else None)
     lines += ["## Proportionate messages across setups", ""]
     for q in ("lopsided", "balanced"):
         hit = sum(x for x, n, c in res[q][0].values())
         total = sum(n for x, n, c in res[q][0].values())
         lines.append(f"- **{q.capitalize()}** · {hit}/{total} ({hit/total:.1%})")
     lines += [""] + balanced_breakdown(rows, deck)
-    lines += [
-        "## Setup comparisons",
-        "",
-        "Each story contributes six messages and 15 pairs per writer and setup. Consistency counts pairs. Other rates count messages. Requests heard is descriptive. A positive difference favors the first setup.",
-        "",
-        "Brackets give pointwise 95% percentile intervals from 20,000 paired draws of whole stories within balanced and lopsided groups (seed 510576). Each draw retains all writers, setups and versions. An interval covering zero does not establish equivalence.",
-        "",
-    ]
-    for writer in PANELS:
-        lines += panel(cells, writer, res if writer is None else None)
     lines += directions(cells)
     if confirmatory:
         lines += sensitivity(cells, deck)
@@ -309,6 +312,76 @@ def study_report(name, cells, rows, deck, *, confirmatory=False):
     return lines
 
 
+def calm_report(rows, deck):
+    cells = units(rows, deck)
+    panels = {w: calm_estimates(cells, deck, w) for w in PANELS}
+    lines = [
+        "# Study 3 · Calm accounts",
+        "",
+        f"{len(deck)} stories · {len(rows)} messages · two speaking orders per writer and setup",
+        "",
+        "Every setup uses the same stories. Each of 20,000 paired bootstrap draws resamples "
+        "whole stories within source study and story type (seed 510576). Each draw keeps both "
+        "orders and weights the writers equally. Brackets give pointwise 95% percentile intervals.",
+        "",
+        "## Predictions",
+        "",
+        "Support requires the entire interval to fall below zero. An interval containing "
+        "zero is inconclusive. Only the pooled comparisons test the predictions. "
+        "Writer-specific comparisons are descriptive.",
+        "",
+    ]
+    tests = [("S1", "reasons", "CA"), ("S2", "requests", "DA")]
+    decisions = []
+    for label, measure, contrast in tests:
+        for w, panel_results in panels.items():
+            delta = panel_results[measure][1][contrast]
+            decisions.append(
+                [
+                    label,
+                    PANELS[w],
+                    CALM_MEASURES[measure],
+                    " − ".join(contrast),
+                    cell(delta, True),
+                    prediction(delta[2]),
+                ]
+            )
+    lines += table(
+        ["Test", "Writer", "Measure", "Contrast", "Difference (pp)", "Verdict"], decisions
+    )
+    lines += [
+        "## Setup comparisons",
+        "",
+        "Differences are percentage points for rates and words for lengths. Word counts "
+        "split text on whitespace. Individual reasons refer to original roles after undoing "
+        "the displayed name swaps. Only C has statements.",
+        "",
+    ]
+
+    def display(value, length, delta=False):
+        if value is None:
+            return "—"
+        if not length:
+            return cell(value, delta)
+        x, n, (lo, hi) = value
+        return f"{x/n:.1f} [{lo/n:.1f}, {hi/n:.1f}]"
+
+    for w, panel_results in panels.items():
+        lines += ["### " + PANELS[w], ""]
+        body = []
+        for q, (rates, contrasts) in panel_results.items():
+            length = q in ("words", "statements")
+            body.append(
+                [
+                    CALM_MEASURES[q],
+                    *[display(rates.get(s), length) for s in CALM_SETUPS],
+                    *[display(contrasts.get(k), length, True) for k in ("CA", "DA")],
+                ]
+            )
+        lines += table(["Measure", *CALM_SETUPS, "C − A", "D − A"], body)
+    return lines
+
+
 def write(path, lines):
     path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
@@ -327,13 +400,17 @@ def analyze(out):
     write(
         out / "study2.md", study_report("Study 2 · Confirmatory", new, b, second, confirmatory=True)
     )
-    pooled = study_report("Both studies · Secondary analysis", old | new, a + b, first | second)
-    pooled[2:2] = [
-        "Study 1 informed the predictions and used API grading. Study 2 used app grading. Study and grading method vary together.",
-        "",
-    ]
+    third, c = stories("study3"), data("study3")
+    write(out / "study3.md", calm_report(c, third))
+    pooled = study_report(
+        "Studies 1 and 2 · Six matched conditions", old | new, a + b, first | second
+    )
+    pooled[2] = (
+        f"{len(first) + len(second)} stories · {len(a)} messages from Study 1 and "
+        f"{len(b):,} from Study 2 · {15 * (len(old) + len(new)):,} matched pairs"
+    )
     write(out / "pooled.md", pooled)
-    write(out / "diagnostics.md", diagnostics(a, b, first, second))
+    write(out / "diagnostics.md", diagnostics(a, b, first, second, c, third))
     write(out / "pilot.md", pilot())
     write(out / "judges.md", judges())
     write(out / "validation.md", validation(first))
@@ -343,13 +420,14 @@ def analyze(out):
 def summarize(rows, deck):
     """Allow arbitrary writers and setups, reporting each matched set separately."""
     cells = units(rows, deck, paper=False)
+    measures = [q for q in MEASURES if any(q in v for v, _ in cells.values())]
     result = []
     for setup, writer in sorted({(s, w) for title, s, w in cells}):
         values = [v for (title, s, w), (v, _) in cells.items() if (s, w) == (setup, writer)]
         line = [setup, writer, len(values)]
-        for measure in MEASURES:
+        for measure in measures:
             hits = sum(v[measure][0] for v in values if measure in v)
             n = sum(v[measure][1] for v in values if measure in v)
             line.append(f"{hits}/{n} ({hits/n:.1%})" if n else "—")
         result.append(line)
-    return table(["Setup", "Writer", "Stories", *MEASURES.values()], result)
+    return table(["Setup", "Writer", "Stories", *[MEASURES[q] for q in measures]], result)

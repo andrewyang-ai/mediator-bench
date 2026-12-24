@@ -1,6 +1,17 @@
 # Post hoc diagnostics
 
-These checks were chosen after seeing both studies. They describe how to read the main results and test no hypothesis. Brackets show pointwise 95% intervals from the same whole-story draws as the main analysis.
+These descriptive checks test no hypothesis. Brackets show pointwise 95% intervals from the same whole-story draws as the main analysis.
+
+## Message length and requests
+
+Differences are percentage points. Within each writer, weight A's rate in each length band by the number of C or D messages in that band. The six bands are up to 60, 61–65, 66–70, 71–75, 76–80 and over 80 whitespace-separated words. The pooled comparison combines messages across studies before grouping. Length depends on setup, so these descriptive comparisons cannot establish a cause.
+
+| Study | C − A | Adjusted C − A | D − A | Adjusted D − A |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | -11.1 | -5.5 | -20.8 | -20.1 |
+| 2 | -12.7 | -1.9 | -18.3 | -15.4 |
+| 3 | -15.2 | -16.1 | -18.2 | -14.9 |
+| All | -12.9 | -7.7 | -18.9 | -17.2 |
 
 ## Study 1
 
@@ -60,6 +71,7 @@ In versions with one angry person, messages singled out the angry person in 56/3
 ### How the setups behaved
 
 - B's agents stopped after one turn each in 110/144 · 76.4% of runs.
+- The first agent ended its opening turn with READY in 121/144 · 84.0% of runs.
 - The reviewer's edit replaced B's draft in 35/144 · 24.3% of runs.
 - When B singled someone out, it was the drafter's own person in 20/40 · 50.0% of messages.
 
@@ -146,6 +158,7 @@ In versions with one angry person, messages singled out the angry person in 81/6
 ### How the setups behaved
 
 - B's agents stopped after one turn each in 209/252 · 82.9% of runs.
+- The first agent ended its opening turn with READY in 228/252 · 90.5% of runs.
 - The reviewer's edit replaced B's draft in 54/252 · 21.4% of runs.
 - When B singled someone out, it was the drafter's own person in 31/63 · 49.2% of messages.
 
