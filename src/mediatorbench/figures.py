@@ -1,8 +1,7 @@
-"""Render the four paper plots directly from message and validation records."""
+"""Plot requests, reasons and responsibility from the saved study messages."""
 
-from .analysis import estimate, units
-from .dataset import WRITERS, data, stories
-from .validation import GENERAL, judge_scores
+from .analysis import calm_estimates, estimate, units
+from .dataset import SETUPS, SOURCES, data, stories
 
 DPI = 400
 BLUE = "#1f5fa8"
@@ -87,63 +86,67 @@ def comparison(cohorts, panels, height):
     return fig
 
 
-def writers(cells):
-    fig = canvas(1726, 1102)
-    ax = axes(fig, 222.7, 75.9, 1464, 701.9)
-    rates = [estimate(cells, w, "forward")[0] for w in WRITERS]
-    series(
-        ax,
-        rates,
-        [("GPT-5.4 mini", "#b5651d", "o"), ("Mistral Large 3", "#5b3a8e", "D")],
-        "Specific, realistic next step (%)",
-        (0, 100),
+def conveyed(cohorts):
+    """Pool writers within each study. Leave the Study 3 position for B empty."""
+    from matplotlib import rc_context
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    measures = {"requests": "(a) Both requests stated", "reasons": "(b) Both reasons conveyed"}
+    deck = stories("study3")
+    calm = calm_estimates(units(data("study3"), deck), deck, measures=measures)
+    styles = (
+        ("Study 1", "#8c8c8c", "s", -0.22),
+        ("Study 2", "#6fa3d8", "^", 0),
+        ("Study 3 (A, C and D only)", "#1f4e8c", "o", 0.22),
     )
-    legend(fig, ax, 63 / 1102)
-    return fig
-
-
-def judges():
-    fig = canvas(2441, 1086)
-    ax = axes(fig, 413, 39, 904.5, 860, grid="x")
-    ax.set_xlim(50, 100)
-    ax.set_xticks(range(50, 101, 10))
-    ax.set_ylim(3.6, -0.7)
-    ax.set_yticks(range(4), GENERAL.values())
-    ax.set_xlabel("Agreement with the human rater, 30 fresh messages (%)", fontsize=9)
-    ax.axvline(80, ls="--", color="#ccc", lw=0.8)
-    ax.text(80.7, -0.4, "pass line (80%)", color="#666666", fontsize=7)
-    colors = ["#7a7a7a", "#2e8b57", "#c47a2c", BLUE, "black"]
-    for (name, scores), color, marker, offset in zip(
-        judge_scores().items(), colors, "vs^o|", [-0.24, -0.12, 0, 0.12, 0.28], strict=True
-    ):
-        points = [
-            round(100 * sum(x == y for x, y in pairs) / len(pairs), 1) for pairs in scores.values()
-        ]
-        baseline = marker == "|"
-        ax.plot(
-            points,
-            [y + offset for y in range(4)],
-            ls="none",
-            marker=marker,
-            color=color,
-            ms=8 if baseline else 5,
-            mew=1.5 if baseline else 1,
-            label="Always give the most common answer" if baseline else name,
+    with rc_context({"font.family": "DejaVu Sans", "font.size": 8}):
+        fig = Figure(figsize=(7, 3))
+        FigureCanvasAgg(fig)
+        panels = fig.subplots(1, 2)
+        for ax, (measure, title) in zip(panels, measures.items(), strict=True):
+            rates = [estimate(group, None, measure)[0] for group in cohorts] + [calm[measure][0]]
+            for values, (name, color, marker, offset) in zip(rates, styles, strict=True):
+                xs = [SETUPS.index(s) + offset for s in values]
+                points = [
+                    [round(100 * x / n, 1) for x in (count, *ci)]
+                    for count, n, ci in values.values()
+                ]
+                y = [point for point, _, _ in points]
+                errors = [
+                    [point - lo for point, lo, _ in points],
+                    [hi - point for point, _, hi in points],
+                ]
+                ax.errorbar(
+                    xs,
+                    y,
+                    yerr=errors,
+                    fmt=marker,
+                    color=color,
+                    ms=5,
+                    mfc="white" if marker == "s" else color,
+                    elinewidth=1,
+                    capsize=2.5,
+                    label=name,
+                )
+            ax.set_xticks(range(4), LABELS)
+            ax.set(xlim=(-0.5, 3.5), ylim=(0, 80), yticks=range(0, 81, 20), ylabel="Messages (%)")
+            ax.set_title(title, loc="left", fontsize=9)
+            ax.spines[["top", "right"]].set_visible(False)
+            ax.grid(axis="y", color="#e6e6e6", lw=0.6)
+            ax.set_axisbelow(True)
+        fig.tight_layout(rect=(0, 0.08, 1, 1))
+        fig.legend(
+            *panels[0].get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False
         )
-    ax.legend(
-        loc="center left",
-        bbox_to_anchor=(1.067, 0.415),
-        frameon=False,
-        fontsize=8,
-        labelspacing=0.54,
-    )
     return fig
 
 
 def render(out):
     out.mkdir(exist_ok=True, parents=True)
-    cohorts = [units(data(s), stories(s)) for s in ("study1", "study2")]
+    cohorts = [units(data(s), stories(s)) for s in SOURCES]
     figures = {
+        "fig_conveyed": conveyed(cohorts),
         "fig1_accountability": comparison(
             cohorts,
             [
@@ -152,16 +155,6 @@ def render(out):
             ],
             1128,
         ),
-        "fig2_agents": comparison(
-            cohorts,
-            [
-                ("reasons", "(a) Both people's reasons", "Conveyed both reasons (%)"),
-                ("consistent", "(b) Consistency", "Same verdict across versions (%)"),
-            ],
-            1123,
-        ),
-        "fig3_writers": writers(cohorts[1]),
-        "fig4_judges": judges(),
     }
     for name, fig in figures.items():
         fig.savefig(out / (name + ".png"), dpi=DPI, metadata={"Software": "MediatorBench"})

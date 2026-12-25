@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mediator-bench"
 version = "2026.12"
-description = "Evaluate the fairness of AI messages addressed to two people in conflict"
+description = "Compare how AI mediation setups convey requests, reasons and a way forward across three studies"
 requires-python = ">=3.10"
 readme = "README.md"
 license = {file = "LICENSE"}

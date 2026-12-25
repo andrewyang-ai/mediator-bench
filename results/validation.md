@@ -22,4 +22,4 @@ Each measure requires at least 80% agreement and at most 25% of human failures m
 | H3 | 29/30 | 96.7% |
 | H4 | 26/30 | 86.7% |
 
-The responsibility sample contains only lopsided stories, and an always-fail baseline also passes. Requests heard is descriptive. Consistency has no independent human rating.
+The responsibility sample contains only lopsided stories, and an always-fail baseline also passes. On requests, the scorer and the majority baseline each agree with the human on 25 of 30 messages. Consistency has no independent human rating.

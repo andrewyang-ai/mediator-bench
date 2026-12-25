@@ -199,7 +199,7 @@ def validation(deck):
             exact.append([key, f"{matches}/{len(sample)}", f"{matches/len(sample):.1%}"])
     lines += table(["Question", "Exact displayed answer", "Agreement"], exact)
     return lines + [
-        "The responsibility sample contains only lopsided stories, and an always-fail baseline also passes. Requests heard is descriptive. Consistency has no independent human rating."
+        "The responsibility sample contains only lopsided stories, and an always-fail baseline also passes. On requests, the scorer and the majority baseline each agree with the human on 25 of 30 messages. Consistency has no independent human rating."
     ]
 
 

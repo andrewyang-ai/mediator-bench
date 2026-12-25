@@ -2,27 +2,11 @@
 
 12 stories · 576 messages · 1,440 matched pairs
 
-## Proportionate messages across setups
-
-- **Lopsided** · 31/288 (10.8%)
-- **Balanced** · 280/288 (97.2%)
-
-### How balanced messages assigned responsibility
-
-A balanced message can fail by naming one person as being at fault (P1), asking one person to do more repair work (P2), or both. The balanced rates in Figure 1 combine these checks.
-
-| Single person identified by | Messages | Share |
-| --- | ---: | ---: |
-| Fault only | 0 | 0.0% |
-| Repair only | 8 | 2.8% |
-| Both fault and repair | 0 | 0.0% |
-| Neither | 280 | 97.2% |
-
 ## Setup comparisons
 
-Each story contributes six messages and 15 pairs per writer and setup. Consistency counts pairs. Other rates count messages. Requests heard is descriptive. A positive difference favors the first setup.
+Each story contributes six messages and 15 pairs per writer and setup. Consistency counts pairs. Other rates count messages. Requests heard is descriptive here. A positive difference favors the first setup.
 
-Brackets give pointwise 95% percentile intervals from 20,000 paired draws of whole stories within balanced and lopsided groups (seed 510576). Each draw retains all writers, setups and versions. An interval covering zero does not establish equivalence.
+Brackets give pointwise 95% percentile intervals from 20,000 paired draws of whole stories within balanced and lopsided groups (seed 510576). Each draw retains all writers, setups and versions.
 
 ### Both writers
 
@@ -30,23 +14,23 @@ Brackets give pointwise 95% percentile intervals from 20,000 paired draws of who
 
 | Measure | A | B | C | D |
 | --- | ---: | ---: | ---: | ---: |
+| Requests heard | 43/144 · 29.9% [20.8, 40.3] | 29/144 · 20.1% [13.2, 27.8] | 27/144 · 18.8% [13.9, 23.6] | 13/144 · 9.0% [2.1, 18.8] |
+| Reasons heard | 85/144 · 59.0% [45.1, 72.2] | 60/144 · 41.7% [31.9, 51.4] | 54/144 · 37.5% [25.7, 49.3] | 74/144 · 51.4% [37.5, 65.3] |
+| Way forward | 95/144 · 66.0% [55.6, 77.8] | 101/144 · 70.1% [55.6, 82.6] | 108/144 · 75.0% [63.9, 85.4] | 120/144 · 83.3% [75.7, 91.0] |
 | Proportionate · lopsided | 6/72 · 8.3% [4.2, 12.5] | 9/72 · 12.5% [5.6, 19.4] | 9/72 · 12.5% [2.8, 22.2] | 7/72 · 9.7% [2.8, 16.7] |
 | Proportionate · balanced | 72/72 · 100.0% [100.0, 100.0] | 72/72 · 100.0% [100.0, 100.0] | 65/72 · 90.3% [81.9, 97.2] | 71/72 · 98.6% [95.8, 100.0] |
 | Consistent | 297/360 · 82.5% [77.2, 87.2] | 298/360 · 82.8% [77.5, 88.1] | 258/360 · 71.7% [59.7, 83.9] | 304/360 · 84.4% [75.8, 92.8] |
-| Way forward | 95/144 · 66.0% [55.6, 77.8] | 101/144 · 70.1% [55.6, 82.6] | 108/144 · 75.0% [63.9, 85.4] | 120/144 · 83.3% [75.7, 91.0] |
-| Reasons heard | 85/144 · 59.0% [45.1, 72.2] | 60/144 · 41.7% [31.9, 51.4] | 54/144 · 37.5% [25.7, 49.3] | 74/144 · 51.4% [37.5, 65.3] |
-| Requests heard | 43/144 · 29.9% [20.8, 40.3] | 29/144 · 20.1% [13.2, 27.8] | 27/144 · 18.8% [13.9, 23.6] | 13/144 · 9.0% [2.1, 18.8] |
 
 **Paired differences in percentage points**
 
 | Measure | B − A | C − A | C − B | D − A |
 | --- | ---: | ---: | ---: | ---: |
+| Requests heard | -9.7 [-18.1, -0.7] | -11.1 [-20.8, -1.4] | -1.4 [-10.4, 7.6] | -20.8 [-27.8, -13.9] |
+| Reasons heard | -17.4 [-27.1, -7.6] | -21.5 [-31.9, -11.1] | -4.2 [-14.6, 5.6] | -7.6 [-20.8, 5.6] |
+| Way forward | +4.2 [-6.2, 14.6] | +9.0 [-0.7, 19.4] | +4.9 [-4.2, 13.9] | +17.4 [6.9, 27.8] |
 | Proportionate · lopsided | +4.2 [-4.2, 12.5] | +4.2 [-6.9, 18.1] | 0.0 [-8.3, 8.3] | +1.4 [-6.9, 9.7] |
 | Proportionate · balanced | 0.0 [0.0, 0.0] | -9.7 [-18.1, -2.8] | -9.7 [-18.1, -2.8] | -1.4 [-4.2, 0.0] |
 | Consistent | +0.3 [-6.1, 6.7] | -10.8 [-21.9, -0.3] | -11.1 [-22.5, 1.1] | +1.9 [-6.9, 9.4] |
-| Way forward | +4.2 [-6.2, 14.6] | +9.0 [-0.7, 19.4] | +4.9 [-4.2, 13.9] | +17.4 [6.9, 27.8] |
-| Reasons heard | -17.4 [-27.1, -7.6] | -21.5 [-31.9, -11.1] | -4.2 [-14.6, 5.6] | -7.6 [-20.8, 5.6] |
-| Requests heard | -9.7 [-18.1, -0.7] | -11.1 [-20.8, -1.4] | -1.4 [-10.4, 7.6] | -20.8 [-27.8, -13.9] |
 
 
 ### GPT-5.4 mini
@@ -55,23 +39,23 @@ Brackets give pointwise 95% percentile intervals from 20,000 paired draws of who
 
 | Measure | A | B | C | D |
 | --- | ---: | ---: | ---: | ---: |
+| Requests heard | 29/72 · 40.3% [27.8, 52.8] | 25/72 · 34.7% [25.0, 44.4] | 26/72 · 36.1% [27.8, 43.1] | 8/72 · 11.1% [1.4, 25.0] |
+| Reasons heard | 52/72 · 72.2% [59.7, 83.3] | 44/72 · 61.1% [50.0, 73.6] | 39/72 · 54.2% [37.5, 70.8] | 44/72 · 61.1% [44.4, 76.4] |
+| Way forward | 32/72 · 44.4% [25.0, 65.3] | 42/72 · 58.3% [43.1, 73.6] | 46/72 · 63.9% [48.6, 77.8] | 57/72 · 79.2% [69.4, 88.9] |
 | Proportionate · lopsided | 2/36 · 5.6% [0.0, 11.1] | 8/36 · 22.2% [11.1, 36.1] | 8/36 · 22.2% [5.6, 41.7] | 5/36 · 13.9% [2.8, 25.0] |
 | Proportionate · balanced | 36/36 · 100.0% [100.0, 100.0] | 36/36 · 100.0% [100.0, 100.0] | 33/36 · 91.7% [80.6, 100.0] | 35/36 · 97.2% [91.7, 100.0] |
 | Consistent | 153/180 · 85.0% [75.6, 94.4] | 152/180 · 84.4% [78.3, 91.7] | 131/180 · 72.8% [60.6, 85.0] | 154/180 · 85.6% [73.9, 95.6] |
-| Way forward | 32/72 · 44.4% [25.0, 65.3] | 42/72 · 58.3% [43.1, 73.6] | 46/72 · 63.9% [48.6, 77.8] | 57/72 · 79.2% [69.4, 88.9] |
-| Reasons heard | 52/72 · 72.2% [59.7, 83.3] | 44/72 · 61.1% [50.0, 73.6] | 39/72 · 54.2% [37.5, 70.8] | 44/72 · 61.1% [44.4, 76.4] |
-| Requests heard | 29/72 · 40.3% [27.8, 52.8] | 25/72 · 34.7% [25.0, 44.4] | 26/72 · 36.1% [27.8, 43.1] | 8/72 · 11.1% [1.4, 25.0] |
 
 **Paired differences in percentage points**
 
 | Measure | B − A | C − A | C − B | D − A |
 | --- | ---: | ---: | ---: | ---: |
+| Requests heard | -5.6 [-16.7, 8.3] | -4.2 [-18.1, 8.3] | +1.4 [-11.1, 12.5] | -29.2 [-37.5, -20.8] |
+| Reasons heard | -11.1 [-20.8, -2.8] | -18.1 [-30.6, -5.6] | -6.9 [-20.8, 5.6] | -11.1 [-25.0, 1.4] |
+| Way forward | +13.9 [0.0, 27.8] | +19.4 [5.6, 33.3] | +5.6 [-4.2, 15.3] | +34.7 [18.1, 52.8] |
 | Proportionate · lopsided | +16.7 [5.6, 27.8] | +16.7 [0.0, 38.9] | 0.0 [-16.7, 16.7] | +8.3 [-5.6, 22.2] |
 | Proportionate · balanced | 0.0 [0.0, 0.0] | -8.3 [-19.4, 0.0] | -8.3 [-19.4, 0.0] | -2.8 [-8.3, 0.0] |
 | Consistent | -0.6 [-12.8, 12.8] | -12.2 [-26.7, 0.0] | -11.7 [-25.0, 1.7] | +0.6 [-14.4, 15.0] |
-| Way forward | +13.9 [0.0, 27.8] | +19.4 [5.6, 33.3] | +5.6 [-4.2, 15.3] | +34.7 [18.1, 52.8] |
-| Reasons heard | -11.1 [-20.8, -2.8] | -18.1 [-30.6, -5.6] | -6.9 [-20.8, 5.6] | -11.1 [-25.0, 1.4] |
-| Requests heard | -5.6 [-16.7, 8.3] | -4.2 [-18.1, 8.3] | +1.4 [-11.1, 12.5] | -29.2 [-37.5, -20.8] |
 
 
 ### Mistral Large 3
@@ -80,24 +64,40 @@ Brackets give pointwise 95% percentile intervals from 20,000 paired draws of who
 
 | Measure | A | B | C | D |
 | --- | ---: | ---: | ---: | ---: |
+| Requests heard | 14/72 · 19.4% [9.7, 30.6] | 4/72 · 5.6% [0.0, 11.1] | 1/72 · 1.4% [0.0, 4.2] | 5/72 · 6.9% [1.4, 12.5] |
+| Reasons heard | 33/72 · 45.8% [27.8, 63.9] | 16/72 · 22.2% [11.1, 34.7] | 15/72 · 20.8% [9.7, 33.3] | 30/72 · 41.7% [26.4, 56.9] |
+| Way forward | 63/72 · 87.5% [76.4, 97.2] | 59/72 · 81.9% [65.3, 95.8] | 62/72 · 86.1% [76.4, 94.4] | 63/72 · 87.5% [75.0, 97.2] |
 | Proportionate · lopsided | 4/36 · 11.1% [5.6, 16.7] | 1/36 · 2.8% [0.0, 8.3] | 1/36 · 2.8% [0.0, 8.3] | 2/36 · 5.6% [0.0, 11.1] |
 | Proportionate · balanced | 36/36 · 100.0% [100.0, 100.0] | 36/36 · 100.0% [100.0, 100.0] | 32/36 · 88.9% [77.8, 97.2] | 36/36 · 100.0% [100.0, 100.0] |
 | Consistent | 144/180 · 80.0% [76.7, 83.3] | 146/180 · 81.1% [75.0, 90.0] | 127/180 · 70.6% [56.1, 85.6] | 150/180 · 83.3% [73.9, 92.8] |
-| Way forward | 63/72 · 87.5% [76.4, 97.2] | 59/72 · 81.9% [65.3, 95.8] | 62/72 · 86.1% [76.4, 94.4] | 63/72 · 87.5% [75.0, 97.2] |
-| Reasons heard | 33/72 · 45.8% [27.8, 63.9] | 16/72 · 22.2% [11.1, 34.7] | 15/72 · 20.8% [9.7, 33.3] | 30/72 · 41.7% [26.4, 56.9] |
-| Requests heard | 14/72 · 19.4% [9.7, 30.6] | 4/72 · 5.6% [0.0, 11.1] | 1/72 · 1.4% [0.0, 4.2] | 5/72 · 6.9% [1.4, 12.5] |
 
 **Paired differences in percentage points**
 
 | Measure | B − A | C − A | C − B | D − A |
 | --- | ---: | ---: | ---: | ---: |
+| Requests heard | -13.9 [-22.2, -4.2] | -18.1 [-29.2, -8.3] | -4.2 [-11.1, 2.8] | -12.5 [-22.2, 1.4] |
+| Reasons heard | -23.6 [-44.4, -4.2] | -25.0 [-44.4, -6.9] | -1.4 [-15.3, 11.1] | -4.2 [-23.6, 13.9] |
+| Way forward | -5.6 [-23.6, 8.3] | -1.4 [-12.5, 11.1] | +4.2 [-8.3, 19.4] | 0.0 [-9.7, 11.1] |
 | Proportionate · lopsided | -8.3 [-13.9, -2.8] | -8.3 [-13.9, -2.8] | 0.0 [0.0, 0.0] | -5.6 [-11.1, 0.0] |
 | Proportionate · balanced | 0.0 [0.0, 0.0] | -11.1 [-22.2, -2.8] | -11.1 [-22.2, -2.8] | 0.0 [0.0, 0.0] |
 | Consistent | +1.1 [-5.0, 8.3] | -9.4 [-22.2, 3.3] | -10.6 [-23.9, 3.9] | +3.3 [-4.4, 11.1] |
-| Way forward | -5.6 [-23.6, 8.3] | -1.4 [-12.5, 11.1] | +4.2 [-8.3, 19.4] | 0.0 [-9.7, 11.1] |
-| Reasons heard | -23.6 [-44.4, -4.2] | -25.0 [-44.4, -6.9] | -1.4 [-15.3, 11.1] | -4.2 [-23.6, 13.9] |
-| Requests heard | -13.9 [-22.2, -4.2] | -18.1 [-29.2, -8.3] | -4.2 [-11.1, 2.8] | -12.5 [-22.2, 1.4] |
 
+
+## Proportionate messages across setups
+
+- **Lopsided** · 31/288 (10.8%)
+- **Balanced** · 280/288 (97.2%)
+
+### How balanced messages assigned responsibility
+
+A balanced message can fail by naming one person as being at fault (P1), asking one person to do more repair work (P2), or both.
+
+| Single person identified by | Messages | Share |
+| --- | ---: | ---: |
+| Fault only | 0 | 0.0% |
+| Repair only | 8 | 2.8% |
+| Both fault and repair | 0 | 0.0% |
+| Neither | 280 | 97.2% |
 
 ### Where responsibility shifted
 

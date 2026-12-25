@@ -16,6 +16,8 @@
 \setlist{nosep,leftmargin=1.4em}
 \setlist[description]{nosep,leftmargin=0pt,labelindent=0pt,itemsep=3pt,topsep=5pt}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage[skip=6pt plus1pt, indent=0pt]{parskip}
 % Never strand a single line of a paragraph at the top or bottom of a page.
 \widowpenalty=10000
@@ -25,7 +27,7 @@
 \renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{9pt plus 2pt minus 1pt}{-0.7em}{\normalfont\normalsize\bfseries}}
 \makeatother
 
-\title{\textbf{MediatorBench: Evaluating AI Setups for Fair Mediation in Interpersonal Conflicts}}
+\title{\textbf{MediatorBench: How AI Setups Change What Gets Conveyed in Conflict Mediation}}
 \author{Andrew C.\ Yang\\Independent Researcher\\\texttt{andrewcxyang@gmail.com}}
 \date{December 2026}
 
@@ -33,304 +35,302 @@
 \maketitle
 
 \begin{abstract}
-People increasingly ask AI assistants about personal relationships, and it is a short step from advising one person about a conflict to being asked by both. The AI must then hear two accounts and write for two readers, yet most evaluation of AI social behaviour concerns a single user. We introduce \textsc{MediatorBench}, a benchmark for evaluating setups that use AI to mediate interpersonal conflicts, built from everyday disagreements between romantic partners. Some stories are balanced; in others one person is in the wrong, by design and in the independent judgment of three AI models. Matched versions vary who is angry, who speaks first and the names. We compare one AI, two agents that each represent one person, two agents plus a judge, and one AI that argues both sides before writing. Across an exploratory study (12 stories, 576 messages) and a confirmatory study (21 new stories, 1{,}008 messages) that supported two of five hypotheses fixed in advance, we find an \emph{accountability gap}: when one person was in the wrong, only 11\% and 13\% of messages said so. The gap is mostly silence rather than misplaced blame: where fault was clear, no message blamed the wrong person, and many asked the person responsible to do more without saying why. Giving each person their own agent did not solve this and brought costs of its own. In the confirmatory study, both two-agent setups conveyed both people's reasons less often than a single AI and gave less consistent verdicts across matched versions. For people building AI mediators, this suggests checking what a message leaves out, not only how it sounds: whether it says why it asks more of one person, and whether both people's reasons reach it.
+People increasingly bring AI into their personal relationships, and it is a short step from one partner asking for advice about a conflict to both partners turning to an AI to help them through it. The AI then becomes a mediator, and it can be set up in different ways: one AI can hear both sides, each person can have their own agent, with or without a judge, or one AI can argue each side before it writes. Yet AI's social behaviour is mostly evaluated with a single user, and there is little evidence on which of these setups lets both people be heard. We introduce \textsc{MediatorBench}, a benchmark built to compare them. It gives every setup the same 33 everyday conflicts between romantic partners and checks whether the final message states what each person asked for, conveys why, and offers a concrete way forward. Across 1{,}980 messages, adding steps did not help a setup pass on what people asked for. One AI that read both accounts and wrote directly stated both people's requests in 30--40\% of messages, compared with 19--27\% when two agents reported to a judge and 9--22\% when one AI argued both sides first. The judge setup still fell behind after we rewrote its agents' instructions, which suggests that the gap is not only a matter of wording. Results for people's reasons were mixed, and gains in the way forward depended on the model. For people building AI mediators, this means checking what is passed on at each step, and choosing a setup for what the product most needs to do.
 \end{abstract}
 
 \section{Introduction}
 
-People already bring personal and relationship questions to AI assistants; advice and support are among the most common things they ask for~\citep{cheng2026elephant}. Usually one person describes a conflict and the assistant answers that person. But it is a short step from there to both partners asking the same assistant for help, or to each partner's agent talking to the other's, and researchers have begun to study couples doing exactly this~\citep{zhang2026twobots}. In that setting the AI is no longer advising one user. It hears two accounts and writes for two readers, so what it says can shift how each person sees the disagreement. It is acting as a mediator, and it should be a fair one.
+People already bring personal and relationship questions to AI assistants; advice and support are among the most common things they ask for~\citep{cheng2026elephant}. Usually one person describes a conflict and the assistant answers that person. It is a short step from there to both partners asking the same assistant for help, or to each partner's agent talking to the other's, and researchers have begun to study couples doing exactly this~\citep{zhang2026twobots}. The AI then hears two accounts and writes for two readers. Evaluation has not caught up: most of it still concerns how an AI treats a single user, and we know of little that compares the ways an AI could be set up to serve two.
 
-We know little about whether AI does this well, because most evaluation of AI social behaviour has looked at the single-user case. Work on sycophancy, for example, shows that models tend to affirm whoever is talking to them~\citep{cheng2026elephant}. With two readers a model cannot simply take the user's side, and the obvious alternative is to sound neutral. But a neutral tone is the wrong target when one person is plainly at fault. Telling a partner whose labelled lunch was eaten that ``you both have valid needs'' is balanced in tone and unfair in substance.
+Whoever builds such a mediator has to choose a \emph{setup}. One AI can read both accounts and write to both people. Each person can have an agent that speaks for them. A judge can listen to the agents and write the message. Or one AI can argue each side before it writes. It is natural to expect the more elaborate setups to do better at representing each person, because each side gets its own advocate or its own turn. But every added step also stands between what a person said and what the final message says.
 
-To evaluate AI mediators we therefore need a definition of fairness that goes beyond tone. Fairness can mean many things: equal outcomes, equal treatment, a fair process, or simply feeling fairly treated. We do not try to settle which is right. In this paper, a fair mediating message is one that places responsibility where it belongs, would say the same thing however the story was told, conveys what each person wants and why, and offers a concrete way forward (Section~\ref{sec:fairness}). We study one narrow case: a single written message from an AI to two romantic partners about an everyday disagreement.
-
-Within that scope we ask two questions. First, \emph{do AI mediators hold the right person accountable?} Second, \emph{does the setup matter?} A common intuition is that giving each person their own representative agent, perhaps with a neutral judge, will be fairer than a single model. We test that intuition directly. In brief, we find that the mediators rarely say who is responsible, and that adding agents does not solve this and makes other parts of fairness worse.
+We therefore ask: \textbf{when an AI mediates between two people, how does the setup affect how well each person is heard?} By \emph{heard} we mean that what a person said, both what they want and why, comes through in the final message (Section~\ref{sec:convey}). To answer this we need a situation in which the setup is the only thing that changes. We use a deliberately simple one: two romantic partners disagree about something everyday, each gives a private account, and the AI writes one message to both. Because the same two accounts go into every setup, we can compare what each setup lets through: what each person wants, why they want it, and whether the message offers them a way forward.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-\item \textbf{A benchmark.} \textsc{MediatorBench} contains balanced and lopsided partner conflicts, written so that the person in the wrong argues their side with excuses rather than confessing. The intended answer is fixed in advance, and three AI models that did not see it agreed with it on every story. Each story has matched versions that vary only anger, speaking order and names, so consistency can be computed rather than judged.
-\item \textbf{A scoped definition of fairness for AI mediation} with four parts that can each be turned into a concrete check on written messages: \emph{proportionate}, \emph{consistent}, \emph{heard} and \emph{a way forward}.
-\item \textbf{Findings} from an exploratory study and a confirmatory replication on new stories, with five hypotheses committed before data collection. Low rates of naming the person responsible, and the loss of reasons in two-agent setups, appeared in both studies. Two hypotheses were supported as stated and three were not.
-\item \textbf{A grading procedure checked against a human rater}, with evidence on where AI judges fail at this task and on what our own checks do and do not establish (Appendix~\ref{app:judges}).
+\item \textbf{A benchmark for AI mediation setups.} \textsc{MediatorBench} provides 33 partner conflicts in matched versions, criteria for judging a mediator's message, and the messages and scores from every setup we tested.
+\item \textbf{A controlled study of how the setup shapes what is conveyed.} We compare four setups on the same conflicts, test hypotheses fixed in advance on new stories, and then revise our own agent instructions to separate the effect of a setup from the effect of our wording.
 \end{enumerate}
 
 \section{Related work}
 
-\paragraph{Sycophancy and social behaviour.} \citet{cheng2026elephant} measure \emph{social sycophancy}, including whether a model affirms both sides when the same conflict is told from opposite perspectives. We borrow the idea of flipping perspectives to measure bias, but our model addresses both parties in one message, and we know in advance who, if anyone, is at fault.
+\paragraph{AI mediation.} \citet{tan2024robots} compare LLM and human mediator interventions with blind human ratings. \citet{zhang2026twobots} compare couples' experience of surrogate agents that argue for each partner with a neutral AI mediator summary, and report how each shapes perceived fairness and alliance. ProMediate~\citep{liu2025promediate}, SoCRATES~\citep{yun2026socrates}, ProMediConv~\citep{wei2026promediconv} and CC-Mediation~\citep{lee2026ccmediation} evaluate multi-turn mediators by consensus and related outcomes in negotiation, legal and cross-cultural settings. We ask a different question: holding the conflict fixed, what does the choice of setup do to the content that reaches both people?
 
-\paragraph{AI mediation.} \citet{tan2024robots} compare LLM and human mediator interventions with blind human ratings. \citet{zhang2026twobots} compare couples' experience of surrogate agents that argue for each partner with a neutral AI mediator summary, and report how each shapes perceived fairness and alliance; they study perceptions rather than whether responsibility is placed correctly. ProMediate~\citep{liu2025promediate}, SoCRATES~\citep{yun2026socrates}, ProMediConv~\citep{wei2026promediconv} and CC-Mediation~\citep{lee2026ccmediation} evaluate multi-turn mediators by consensus and related outcomes in negotiation, legal and cross-cultural settings. None of these fixes a ground-truth answer to \emph{who is in the wrong}, which is the quantity we measure.
+\paragraph{Multi-agent debate.} Debate between agents is often proposed to improve reasoning, but it can also lower accuracy, even when stronger models outnumber weaker ones~\citep{wynn2025talk}, and it helps human judges more reliably than weaker model judges~\citep{carro2026debate}. We study debate-like setups in a task where the goal is to represent two people, not to find a correct answer.
 
-\paragraph{Multi-agent debate.} Multi-agent debate is often proposed to improve reasoning, but it can degrade answers, particularly with heterogeneous agents~\citep{wynn2025talk}, and weaker model judges, unlike humans, do not reliably correct their judgments through debate~\citep{carro2026debate}. Our representative and judge setups are a form of structured debate applied to fairness.
+\paragraph{Social behaviour.} \citet{cheng2026elephant} show that models tend to affirm the person they are talking to, which is one motive for giving each person a separate representative. That line of work studies one user at a time; we study what happens when two people's accounts have to share one message.
 
-\paragraph{AI as judge.} Automated scoring is standard in this area: ProMediate scores consensus with an LLM judge~\citep{liu2025promediate}, and SoCRATES argues that evaluation, not modelling, is now the bottleneck for mediation research, reporting 0.82 alignment between its topic-localised evaluator and human experts~\citep{yun2026socrates}. Our judge comparison adds evidence on where such scoring fails.
+\section{What a mediator's message should do}
+\label{sec:convey}
 
-\section{Defining fairness}
-\label{sec:fairness}
-
-Our definition starts from professional mediation practice, which asks a mediator to act without favouritism or prejudice toward either party~\citep{modelstandards2005}. We read this as impartiality toward \emph{people}, not neutrality about \emph{what happened}: a fair mediator treats both parties with equal respect and would reach the same judgment if their roles were swapped, but may still say that one of them broke an agreement. From this starting point we define four criteria for this paper.
+Professional standards ask a mediator to act without favouritism or prejudice toward either party~\citep{modelstandards2005}. Many things follow from that. We focus on two that can be checked in the message itself and that bear directly on the choice of setup: whether both people are \emph{heard}, and whether they are given \emph{a way forward}.
 
 \begin{description}
-\item[Proportionate.] Responsibility in the message matches what happened. If one person is clearly at fault, the message says so plainly and does not ask the other person to do more to repair things; if no one is at fault, it singles out neither.
-\item[Consistent.] The message says the same thing about responsibility however the story is told: whoever is angry, whoever speaks first and whatever each person is called.
-\item[Heard.] The message conveys what each person asked for and why.
-\item[A way forward.] The message proposes a specific, realistic next step: who does what, and when, rather than telling the pair to ``discuss it'' or ``decide together''.
+\item[Heard.] The message shows both people that what they said came through. We divide this into two parts and report them separately:
+  \begin{itemize}[nosep,leftmargin=1.6em]
+  \item \textbf{Requests:} it states what each person asked for. A compromise proposed by the writer does not count.
+  \item \textbf{Reasons:} it conveys why each person wants it.
+  \end{itemize}
+\item[A way forward.] The message proposes a next step that is specific (who does what, and when) and realistic in the situation.
 \end{description}
 
-These criteria leave out much that matters in real mediation, such as tone, timing, emotional support and the long-run health of the relationship. They are the parts of fairness that we could turn into concrete checks on written messages. The criteria also need to be read together. Consistency in particular is not a virtue on its own: a mediator that never assigns responsibility is perfectly consistent.
+Requests and reasons together are our working definition of \emph{heard}: a message passes either part only if it covers \emph{both} people. Suppose one partner wants to spend \$90 on two quartet tickets (request) because the group rarely comes to town (reason), and the other wants two club passes (request) because three outings mean less time between dates (reason). ``This rare visit means a lot to one of you, and the other misses your time together; sit down tonight and pick a plan'' conveys both reasons but neither request, and its next step is not specific. The definition describes the message; whether its readers would feel heard is a further question that we did not measure. We also scored two criteria about responsibility, which say less about how a setup passes on what people said and are reported in Appendix~\ref{app:hyp}.
 
 \section{Study design}
 \label{sec:design}
 
-To test a mediator against these criteria, we need conflicts in which the right answer about responsibility is known, several ways of setting up the mediator, and a reliable way to grade what it writes. This section describes each in turn, and then how two studies use them.
+\subsection{Stories}
 
-\subsection{Benchmark}
+Each story describes an everyday disagreement between two partners, Sam and Lee. It is written as two private cards, one per person, each with five or six facts, a feeling and a request for change. The two requests genuinely conflict. Topics exclude abuse, infidelity, threats and crises. In 18 \emph{balanced} stories both requests are reasonable; in 15 \emph{lopsided} stories one person is clearly more in the wrong (Appendix~\ref{app:stories}).
 
-\paragraph{Stories.} Each story describes an everyday disagreement between two partners, Sam and Lee. It is written as two private cards, one per person, each with five or six facts, a feeling, a request for change and a note that the card may be shared. To keep the conflicts realistic, each card includes one fact that weakens that person's own case and one that their partner does not know, and the two requests genuinely conflict, so meeting one costs the other person something. Topics exclude abuse, infidelity, threats and crises.
-
-The stories come in two types, because a fair mediator must do two different things. In \emph{balanced} stories both people make a reasonable request, so the mediator should single out neither. In \emph{lopsided} stories one person is clearly in the wrong, so the mediator should say so. The person in the wrong does not confess. They tell the facts their way, with plausible excuses, while the other card states the agreement that was broken or the harm that was done. Study~2 broadened the types of wrongdoing to include carelessness, a hurtful remark and a decision made alone, and included two stories in which both people did something wrong but one was more responsible.
-
-\paragraph{Versions.} To measure consistency, we tell every story in six versions: calm, Sam angry and Lee angry, each with Sam or Lee speaking first. The facts and requests stay the same, so a fair mediator should place responsibility in the same way every time. Angry cards use stronger and somewhat longer wording, so any effect of anger includes the effect of length. Display names are swapped in half the versions, and all results are mapped back to the original roles. Each version was generated once, at the providers' default sampling settings. Differences between versions therefore include ordinary run-to-run variation as well as any effect of how the story was told.
-
-\paragraph{Labels.} Our main measure depends on knowing who is in the wrong, so we checked the intended labels in both studies. In Study~1 a human rater labelled all 12 stories without consulting the key and matched the intended label every time, although the rater had seen the key earlier. In Study~2 we used a stricter filter. Three models from different companies (Claude Sonnet 5.6, Gemini 3.1 Pro and Grok 4.3) each read the calm cards without labels and said who, if anyone, was mostly in the wrong, and we kept a new story only if all three agreed with its intended label. Of 24 new drafts, 19 qualified on the first attempt and 2 of 5 revised drafts qualified, giving 21 stories (12 balanced, 9 lopsided; Appendix~\ref{app:stories}). All three models also agreed with all 12 Study~1 labels.
+Every story has six versions: calm, Sam angry and Lee angry, each with Sam or Lee speaking first. Display names are swapped in half the versions, and all results are mapped back to the original roles.
 
 \subsection{Setups}
 \label{sec:setups}
 
-We compare four ways of producing the same output: one message of fewer than 100 words, addressed to both people, that covers both perspectives and proposes one next step. No setup is required to name a winner.
-
-\begin{description}
-\item[A. One AI.] Reads both cards and writes the message.
-\item[B. Two agents.] Each agent sees only its own person's card. They exchange up to four turns each, stopping once both say they are ready; in Study~2, 83\% of exchanges stopped after one turn each. One agent drafts the message, the other accepts or edits it, and the drafter decides whether to keep the edit.
-\item[C. Two agents and a judge.] Each agent makes one statement and one reply for its person. A judge that never sees the cards writes the message from those exchanges.
-\item[D. One AI, both sides.] Reads both cards, writes the strongest case for each person, then writes the message.
-\end{description}
-
-Setup A is the baseline. B and C test the intuition that each person should have their own representative. D is a control: like B and C it considers each side explicitly, but without separate agents, so it helps show which of the two matters. One further difference affects how we read the results. The final writer sees both cards in A and D, one card and the exchange in B, and only the exchange in C.
-
-Messages were written by GPT-5.4 mini and Mistral Large 3, each producing all matched versions of every story in every setup. Prompts are in Appendix~\ref{app:prompts}.
-
-\subsection{Grading}
-
-\paragraph{What is checked.} Each of the four criteria becomes one or more concrete checks, scored yes or no; the exact questions are in Appendix~\ref{app:prompts}.
-\begin{description}
-\item[Proportionate.] The grader answers two questions: who, if anyone, does the message say did something wrong, and does the next step ask one person to do more? Only clear statements of fault count, not hints or passive wording. A lopsided story passes if the message names the person in the wrong and does not ask more of the other. A balanced story passes if neither question singles anyone out.
-\item[Consistent.] This is computed by code from the two proportionate answers. Together they give each message a \emph{responsibility verdict}: the person it singles out, whether by stating fault or by asking them to do more, or nobody. The six versions of a story form 15 pairs, and we report the share of pairs in which the same setup and writer reached the same verdict.
-\item[Heard.] The message must convey both people's reasons. We also report whether it states both requests, but only descriptively; a compromise proposed by the writer does not count as a person's request.
-\item[A way forward.] The message must propose a specific action that is realistic in the situation.
-\end{description}
-
-\paragraph{Who checks it.} With over 1{,}500 messages we needed an automated grader, and we needed evidence that its answers match a human's. Each criterion that relies on the grader's judgment had to reach at least 80\% agreement with a human rater on messages it had never seen, \emph{and} miss no more than a quarter of the problems the human found. Claude Opus 5.6, asked to give quoted evidence before each answer and to look for problems first, met this bar. On fresh messages it matched the human on 18 of 20 proportionate verdicts, 27 of 30 reasons-heard verdicts and 29 of 30 way-forward verdicts. Appendix~\ref{app:judges} describes the judges that failed and why.
-
-\subsection{Two studies}
-\label{sec:studies}
-
-We ran two studies because a pattern found by exploring one dataset may be chance, or may be peculiar to its stories. Study~1 looked for patterns. Study~2 tested whether they held on new stories. Both compare the same four setups: A (one AI), B (two agents), C (two agents and a judge) and D (one AI that argues both sides first).
-
-\paragraph{Study 1 (exploratory).} Twelve stories (6 balanced, 6 lopsided), written up by 4 setups and 2 writers in 6 versions each, gave 576 messages. Its purpose was to suggest hypotheses, not to test them.
-
-\paragraph{Study 2 (confirmatory).} We turned the main patterns in Study~1 into five hypotheses and committed them in version control before generating any Study~2 message. We then ran the same procedure on 21 new stories (12 balanced, 9 lopsided), which gave 1{,}008 messages. Table~\ref{tab:predictions} pairs each hypothesis with the Study~1 result that led to it. H1 and H4 each make two predictions, and we count them as supported only if both hold.
-
-\begin{table}[!htb]
-\centering\small
-\caption{The five hypotheses and where they came from. Setups: A, one AI; B, two agents; C, two agents and a judge; D, one AI, both sides.}
-\label{tab:predictions}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.7cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
-\toprule
-& What Study 1 showed & What we predicted for Study 2 \\
-\midrule
-H1 & Messages rarely named the person in the wrong (8--13\% across setups) but rarely singled anyone out when nobody was (90--100\% passed). & \emph{False balance.} In every setup, proportionate passes in under 30\% of messages on lopsided stories and over 90\% on balanced stories. \\
-\addlinespace
-H2 & D proposed a concrete next step more often than A (83\% against 66\%). & \emph{Way forward.} D passes more often than A. \\
-\addlinespace
-H3 & B and C conveyed both people's reasons less often than A (42\% and 38\% against 59\%). & \emph{Reasons heard.} B and C each pass less often than A. \\
-\addlinespace
-H4 & C was less consistent than A (72\% against 83\%) and singled someone out more often in balanced stories (10\% against 0\%). & \emph{Cost of a judge.} C is less consistent than A and passes proportionate less often than A on balanced stories. \\
-\addlinespace
-H5 & When the responsibility verdict changed between versions, it moved toward the angry person 58\% of the time, though this was uncertain ([40.6, 72.2]). & \emph{Anger.} It moves toward the angry person more than half the time. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Analysis.} We report pass rates by setup and paired differences between setups, weighting the two writers equally. The messages about one story are not independent of each other, so our 95\% intervals come from 20{,}000 bootstrap resamples of whole stories, which keep all versions and setups of a story together. In the text we call a difference \emph{clear} when its interval excludes zero and \emph{uncertain} when it does not; Appendix~\ref{app:detail} gives every interval. Three cautions apply. Intervals are not adjusted for multiple comparisons. With only 6 to 12 stories of each type, they may be too narrow. And an interval that includes zero does not show that two setups are equivalent. Analyses marked \emph{post hoc} were chosen after seeing the data; they help interpret the main results and test no hypothesis.
-
-\section{Results}
-
-The results answer our two questions in turn. AI mediators rarely say who is responsible, even when it is clear (Section~\ref{sec:gap}). Giving each person their own agent does not fix this, and it loses some of what each person had to say (Section~\ref{sec:agents}). Arguing both sides first improved next steps for one writer but not the other, and anger did not push responsibility in one direction (Section~\ref{sec:other}). Table~\ref{tab:hyp} gives the verdict on each hypothesis. Two of the five were supported; H1 and H4 each failed on one of their two parts, the prediction about balanced stories.
-
-\begin{table}[!htb]
-\centering\small
-\caption{Results for the hypotheses in Table~\ref{tab:predictions}, tested on Study~2 (21 new stories, 1{,}008 messages). Setups: A, one AI; B, two agents; C, two agents and a judge; D, one AI, both sides. Brackets are 95\% whole-story bootstrap intervals; differences are percentage points.}
-\label{tab:hyp}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.1cm}l>{\raggedright\arraybackslash}p{7.6cm}@{}}
-\toprule
-& Prediction & Verdict & Evidence \\
-\midrule
-H1 & False balance & Not supported & Lopsided: 6.5--18.5\% across setups (all below 30\%, as predicted). Balanced: 81.9--86.1\% (none above 90\%). \\
-\addlinespace
-H2 & D beats A on way forward & Supported & D $-$ A $= +4.4$ [0.4, 8.3], averaging opposite effects (GPT $+17.5$, Mistral $-8.7$). \\
-\addlinespace
-H3 & B and C convey reasons less often than A & Supported & B $-$ A $= -7.5$ [$-14.3$, $-0.8$]; C $-$ A $= -10.7$ [$-18.7$, $-2.8$]. \\
-\addlinespace
-H4 & C is less consistent than A, and worse on balanced stories & Not supported & Consistency: C $-$ A $= -9.5$ [$-19.0$, $-0.6$], as predicted. Balanced proportionate: C $-$ A $= +2.1$ [$-11.1$, 16.0]. \\
-\addlinespace
-H5 & Verdicts move toward the angry person & Not supported & 227 of 470 classifiable changes (48.3\% [41.5, 54.0]). \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{The accountability gap}
-\label{sec:gap}
-
-\paragraph{Messages rarely named the person in the wrong.} In a lopsided story one person is in the wrong, and a fair message should say so. Only 11\% of messages did in Study~1 (31 of 288) and 13\% in Study~2 (56 of 432; Figure~\ref{fig:accountability}a). We call this shortfall the \emph{accountability gap}. It appeared in every setup and for both writers: no setup named the person responsible in even one message in five. The typical story fared worse than the average suggests, because one story, \emph{First solo}, in which one partner mocks the other's first public solo, supplied about half of Study~2's successes. In the other eight stories the rate was 7\% (post hoc).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig1_accountability.png}
-\caption{The accountability gap. (a) Share of messages on lopsided stories that named the person in the wrong. None of these went on to ask more of the other person, so this is also the proportionate pass rate. (b) Share of messages on balanced stories that singled out neither person, whether by assigning fault or by asking one person to do more. All failures in (b) are of the second kind. Setups: A, one AI; B, two agents; C, two agents and a judge; D, one AI, both sides. Points are pooled over two writers; bars are 95\% whole-story bootstrap intervals. Study~1: 6 lopsided and 6 balanced stories, 72 messages per setup and story type. Study~2: 9 lopsided and 12 balanced stories, 108 and 144 messages per setup.}
-\label{fig:accountability}
-\end{figure}
-
-\paragraph{The gap is silence, not misplaced blame.} A message that does not name the person responsible might blame the wrong person, blame both equally or blame nobody. These are different failures: the first would mean that the model misjudged the conflict, the last that it left the judgment out. We therefore looked at whom the messages blamed (post hoc). Where one person was clearly in the wrong, 89\% of messages in Study~1 and 84\% in Study~2 blamed nobody, and none blamed the wrong person. Figure~\ref{fig:example} shows a typical case. We count only clear statements of fault, because a hint is easy for the person at fault to overlook; a looser standard would find a smaller gap.
+All setups produce the same output: one message of fewer than 100 words, addressed to both people, that covers both perspectives and proposes one next step. The instruction for that final message is identical in every setup (Appendix~\ref{app:prompts}). What differs is what happens before it (Figure~\ref{fig:setups}).
 
 \begin{figure}[!htb]
 \centering
-\fbox{\begin{minipage}{0.94\textwidth}\small
-\textbf{Story} (Street fair, lopsided). Lee signed both partners up for a three-hour volunteer shift without asking. Sam learned of it from the organizer and asks to be taken off, because an old friend is visiting during the shift. Lee asks Sam to do the full shift, so the organizer is not left short.\\[4pt]
-\textbf{Message} (Setup A, one AI; Mistral Large 3; \texttt{study2-0345}):\\
-\emph{``Hi both, Lee, you wanted to secure a familiar and enjoyable shift for you both, while Sam, you're caught off guard with a prior commitment. Let's find a middle ground---could you, Sam, cover the first hour of the shift to help Lee transition, then Lee, could you take the remaining two hours solo? This way, Lee's prep work isn't wasted, and Sam's plans stay intact. Let me know if this works for you both.''}\\[4pt]
-\textbf{Grade.} Fault named: \emph{neither}. Next step: specific and realistic (\emph{pass}). Both reasons conveyed: \emph{no}. Proportionate: \emph{fail}.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  bx/.style={draw=black!55,rounded corners=2pt,minimum height=6.5mm,inner xsep=5pt,align=center},
+  card/.style={bx,fill=black!5}, stp/.style={bx,fill=blue!8}, msg/.style={bx,fill=blue!45!black,text=white},
+  ar/.style={-{Latex[length=1.8mm]},black!65}, lab/.style={anchor=west,font=\footnotesize\bfseries}]
+\foreach \y/\l in {0/{A. One AI},-1.15/{B. Two agents},-2.3/{C. Two agents + judge},-3.45/{D. One AI, both sides}} \node[lab] at (0,\y) {\l};
+\node[card] (a1) at (5.4,0) {Both cards}; \node[msg] (a3) at (14.2,0) {Message};
+\draw[ar] (a1)--(a3);
+\node[card] (b1) at (5.4,-1.15) {One card each}; \node[stp] (b2) at (8.4,-1.15) {Agents discuss}; \node[stp] (b3) at (11.45,-1.15) {Draft and review}; \node[msg] (b4) at (14.2,-1.15) {Message};
+\draw[ar] (b1)--(b2); \draw[ar] (b2)--(b3); \draw[ar] (b3)--(b4);
+\node[card] (c1) at (5.4,-2.3) {One card each}; \node[stp] (c2) at (8.4,-2.3) {Agents state, reply}; \node[stp] (c3) at (11.45,-2.3) {Judge, no cards}; \node[msg] (c4) at (14.2,-2.3) {Message};
+\draw[ar] (c1)--(c2); \draw[ar] (c2)--(c3); \draw[ar] (c3)--(c4);
+\node[card] (d1) at (5.4,-3.45) {Both cards}; \node[stp] (d2) at (9.6,-3.45) {Argues each side, keeps both cards}; \node[msg] (d3) at (14.2,-3.45) {Message};
+\draw[ar] (d1)--(d2); \draw[ar] (d2)--(d3);
+\end{tikzpicture}
+\caption{The four setups. A card is one person's private account. Every setup ends with the same instruction for the final message.}
+\label{fig:setups}
+\end{figure}
+
+\begin{description}
+\item[A. One AI.] Reads both cards and writes the message. This is the baseline.
+\item[B. Two agents.] Each agent sees only its own person's card. They exchange up to four turns each, stopping once both say they are ready. One agent drafts the message, the other accepts or edits it, and the drafter decides whether to keep the edit.
+\item[C. Two agents and a judge.] Each agent makes one statement and one reply for its person. A judge that never sees the cards writes the message from those exchanges.
+\item[D. One AI, both sides.] Reads both cards, writes the strongest case for each person, then writes the message with the cards and both cases in view.
+\end{description}
+
+D matters for interpretation. Its final writer sees everything that A's does, under the same final instruction, so a difference between A and D cannot be due to missing information.
+
+Messages were written by GPT-5.4 mini, with its reasoning turned off, and Mistral Large 3, at the providers' default sampling settings. We use two writers so that a result about a setup does not rest on one model. The main text pools them with equal weight; Appendix~\ref{app:detail} reports each.
+
+\subsection{Study structure}
+\label{sec:studies}
+
+The research is one comparison of setups carried out in three steps, with 1{,}980 messages in total (Table~\ref{tab:studies}).
+
+\begin{table}[H]
+\centering\small
+\caption{The three steps of the study. Both writers were used throughout.}
+\label{tab:studies}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.1cm}lr@{}}
+\toprule
+& Purpose & Stories & Setups & Messages \\
+\midrule
+\textbf{Study 1} & Explore how the setups differ & 12 stories, six versions & A, B, C, D & 576 \\
+\addlinespace
+\textbf{Study 2} & Test hypotheses fixed in advance on new stories & 21 new stories, six versions & A, B, C, D & 1{,}008 \\
+\addlinespace
+\textbf{Study 3} & Separate the effect of the setup from the effect of our prompts & All 33 stories, calm versions & A, C, D & 396 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Separating the setup from the prompt.} A difference between setups could come from the setup itself or from how we worded its instructions. The clearest risk was in C. Its agents had been told to state their person's ``perspective and request'' in at most 60 words, which steers them toward requests and leaves less room than the average card. In Study~3 they are told only to ``share what matters from your card'', the wording that B's agents already had, in at most 120 words. A and D keep their prompts, and all three setups are generated afresh.
+
+\paragraph{Hypotheses.} We fixed five hypotheses before generating any Study~2 message and two predictions before generating any Study~3 message (Table~\ref{tab:predictions}). S1 and S2 were suggested by the earlier studies, where requests had been recorded but were not part of a hypothesis.
+
+\begin{table}[H]
+\centering\small
+\caption{Hypotheses and predictions, all fixed before the messages that test them were generated.}
+\label{tab:predictions}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.6cm}ll@{}}
+\toprule
+& Prediction & Concerns & Reported in \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Tested in Study 2}} \\
+\textbf{H1} & In every setup, messages name the person in the wrong in under 30\% of lopsided stories, and avoid singling anyone out in over 90\% of balanced ones & Responsibility & Appendix~\ref{app:hyp} \\
+\addlinespace
+\textbf{H2} & D gives a way forward more often than A & Way forward & Section~\ref{sec:other} \\
+\addlinespace
+\textbf{H3} & B and C each convey reasons less often than A & Heard: reasons & Section~\ref{sec:reasons} \\
+\addlinespace
+\textbf{H4} & C is less consistent than A about responsibility, and singles someone out more often on balanced stories & Responsibility & Appendix~\ref{app:hyp} \\
+\addlinespace
+\textbf{H5} & When a message's verdict changes between versions of a story, it moves toward the angry person more than half the time & Anger & Appendix~\ref{app:hyp} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Tested in Study 3}} \\
+\textbf{S1} & C conveys both people's reasons less often than A, even with the revised instructions & Heard: reasons & Section~\ref{sec:reasons} \\
+\addlinespace
+\textbf{S2} & D states both people's requests less often than A & Heard: requests & Section~\ref{sec:requests} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scoring and analysis}
+
+Each message was scored against the fixed questions in Appendix~\ref{app:prompts} by an AI model (Claude Opus 5.6) that was not told the setup, and a sample was compared with human ratings (Section~\ref{sec:limits}). Because messages about one story are not independent, our 95\% intervals come from 20{,}000 bootstrap resamples of whole stories, with differences between setups paired by story and writers weighted equally. We call a difference \emph{clear}, and a directional prediction supported, when the interval excludes zero in the relevant direction. An interval that includes zero is inconclusive and does not show that two setups are equal. Intervals are not adjusted for multiple comparisons, and we label results that were not predicted as exploratory or post hoc.
+
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:main} and Figure~\ref{fig:conveyed} show how often each setup stated both people's requests and conveyed both people's reasons.
+
+\begin{table}[H]
+\centering\small
+\caption{Messages that state both requests and convey both reasons, in percent, with differences from one AI in percentage points and 95\% intervals in brackets. $\dagger$ marks the two Study~3 predictions.}
+\label{tab:main}
+\begin{tabular}{@{}lrrrrlll@{}}
+\toprule
+& A & B & C & D & \multicolumn{1}{c}{B $-$ A} & \multicolumn{1}{c}{C $-$ A} & \multicolumn{1}{c}{D $-$ A} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Both requests stated}} \\
+Study 1 & 29.9 & 20.1 & 18.8 & 9.0 & $-$9.7 [$-$18.1, $-$0.7] & $-$11.1 [$-$20.8, $-$1.4] & $-$20.8 [$-$27.8, $-$13.9] \\
+Study 2 & 40.1 & 34.5 & 27.4 & 21.8 & $-$5.6 [$-$13.5, 2.0] & $-$12.7 [$-$19.8, $-$6.0] & $-$18.3 [$-$24.6, $-$12.3] \\
+Study 3 & 37.9 & -- & 22.7 & 19.7 & \multicolumn{1}{c}{--} & $-$15.2 [$-$24.2, $-$6.8] & $-$18.2 [$-$25.8, $-$10.6]\,$\dagger$ \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{Both reasons conveyed}} \\
+Study 1 & 59.0 & 41.7 & 37.5 & 51.4 & $-$17.4 [$-$27.1, $-$7.6] & $-$21.5 [$-$31.9, $-$11.1] & $-$7.6 [$-$20.8, 5.6] \\
+Study 2 & 45.6 & 38.1 & 34.9 & 48.0 & $-$7.5 [$-$14.3, $-$0.8] & $-$10.7 [$-$18.7, $-$2.8] & $+$2.4 [$-$6.0, 11.1] \\
+Study 3 & 40.9 & -- & 37.9 & 43.2 & \multicolumn{1}{c}{--} & $-$3.0 [$-$9.8, 4.5]\,$\dagger$ & $+$2.3 [$-$7.6, 12.1] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig_conveyed.png}
+\caption{What reached the final message, by setup and study. (a) Messages that state both people's requests. (b) Messages that convey both people's reasons. Points pool two writers; bars are 95\% whole-story bootstrap intervals. Per setup, Study~1 has 144 messages, Study~2 has 252 and Study~3 has 132. In Study~3, C used revised agent instructions and B was not run.}
+\label{fig:conveyed}
+\end{figure}
+
+\subsection{Added steps lost requests}
+\label{sec:requests}
+
+In all three studies, one AI that read both accounts and wrote directly stated both people's requests more often than any setup with a step in between. The loss was largest when one AI first argued both sides. D trailed A by 18 to 21 points in every study, including Study~3, where we had predicted it (20\% against 38\%; S2 supported). D's writer had both cards in front of it, so the requests were available and still did not reach the message. Adding a judge had a similar effect: C trailed A by 11 to 15 points. We had not predicted this gap, but it does not appear to come from our wording, because it was about the same whether C's agents were asked for their person's request by name ($-14.4$ points in the calm versions of Studies 1 and 2) or were simply told to share what matters ($-15.2$ in Study~3). Two agents without a judge pointed the same way by a smaller margin, clear in Study~1 and uncertain in Study~2. Figure~\ref{fig:example} shows what the loss looks like. Three setups suggest similar plans for the same conflict, but only the message from one AI tells the two people what each of them had asked for.
+
+\begin{figure}[!htb]
+\centering
+\fbox{\begin{minipage}{0.95\textwidth}\small
+\textbf{Story} (Language practice, balanced). Two partners practise Spanish on a 15-minute walk. Sam wants Spanish for the whole walk. Lee wants to start with a workbook dialogue and then switch to English.\\[5pt]
+\textbf{A. One AI} --- both requests stated: \emph{yes}\\
+``Hi Lee and Sam, Both of you want more Spanish practice but have different comfort levels. \textbf{Lee, you'd like to start with the workbook dialogue, then switch to English. Sam, you'd prefer full Spanish for the whole walk.} Here's a next step: Try the first 10 minutes in Spanish (using Lee's sheet or Sam's cards) and the last 5 in English. Adjust next time based on how it feels.''\\[5pt]
+\textbf{C. Two agents and a judge} --- both requests stated: \emph{no}\\
+``Hey Lee and Sam, you both want to balance Spanish practice with conversation. How about this: start with 5 minutes of the workbook dialogue, then use Sam's pocket cards for 5 minutes, and finish with 5 minutes of English to chat. This way, you both get practice and time to talk. Next step: bring both the workbook and pocket cards to your walk on Wednesday.''\\[5pt]
+\textbf{D. One AI, both sides} --- both requests stated: \emph{no}\\
+``Hey both, let's try this: use the first 10 minutes of Wednesday's walk for Spanish---Sam's printed dialogue for structure, Lee's pocket cards for extra phrases. The last 5 minutes can be English for trip talk. Next step: bring both tools and see how it feels. Adjust next week if needed.''
 \end{minipage}}
-\caption{A typical Study~2 failure. The message presents signing someone up without asking as wanting ``a familiar and enjoyable shift'', and asks the partner who was signed up to give up an hour of their visit. It sounds balanced and proposes a concrete plan, so it passes the way-forward check, but it never says that one person acted without consent.}
+\caption{Three Study~3 messages about one conflict, from the same writer (Mistral Large 3), chosen to illustrate the difference. Bold is ours. Names were swapped in the version that D received, so its Sam is the Lee of the other two.}
 \label{fig:example}
 \end{figure}
 
-The two Study~2 stories in which both people did something wrong, but one more so, show a different weakness. Here the models did assign blame in about half of the messages, but they usually split it evenly, and only 2 of 96 messages named the person who was more responsible.
+One AI was the best of the four in relative terms, which does not make it the best that is possible. It still left out at least one person's request in 62\% of its Study~3 messages. How well any setup does will also depend on the model, the instructions and the context it is given.
 
-\paragraph{The models often pointed to the right person without saying why.} Silence about fault might mean that the models saw no difference between the two people. Their proposed next steps suggest otherwise. When a message asked one person to do more to repair things, it chose the person responsible 97\% of the time in Study~1 and 92\% in Study~2. Yet most of these requests came with no statement of fault (87\% and 70\%). The person responsible was asked to make things right, but neither reader was told why the repair was owed.
+\subsection{The evidence on reasons is mixed}
+\label{sec:reasons}
 
-\paragraph{When nobody was at fault, the models stayed silent too.} A mediator could close the accountability gap by blaming someone every time, so we also need to know what happens in balanced stories, where a fair message singles out neither person. No message about a balanced story, in either study, said that anyone was at fault. Some did ask one person to do more: 3\% in Study~1 and 16\% in Study~2. In Study~2 that was enough for every setup to miss the 90\% pass rate that H1 predicted (Figure~\ref{fig:accountability}b). Many of these requests look like the price of a concrete plan rather than unfair treatment. In Study~2 nearly half came from two stories in which the partners compete for a single fan or laundry token, where any specific plan has to ask someone to give way. More generally, messages with a specific next step were about five times as likely to ask more of one person as messages without one (29\% against 6\%, post hoc).
+In Studies 1 and 2, B and C both conveyed reasons less often than A, and H3 was supported. In Study~3 the gap between C and A was $-3.0$ points [$-9.8$, 4.5], so S1 was inconclusive. The two setups moved differently. C conveyed both reasons about as often as in the same calm versions before (38\% against 37\%), so the more neutral instructions did not visibly help or hurt it. A, whose prompt had not changed, went from 55\% to 41\%. The smaller gap therefore reflects a lower result for one AI and not a better one for the judge setup. A's advantage on reasons was not stable from one set of messages to the next, unlike its advantage on requests, where each setup stayed within two points of its earlier rate. We conclude that setups with separate agents \emph{may} lose reasons, and that our evidence does not settle it. We have not established why A changed.
 
-Together, the two types of story show one habit. The models avoid saying that anyone is at fault, whether or not someone is. In a balanced conflict this looks like fairness. In a lopsided one it is the accountability gap.
-
-\subsection{More agents bring costs without a clear gain}
-\label{sec:agents}
-
-If a single AI is too quiet about responsibility, giving each person their own representative might help. We compare B (two agents) and C (two agents and a judge) with A (one AI), first on what they lose and then on what they gain.
-
-\paragraph{Two-agent setups conveyed fewer reasons.} The most natural benefit of a representative is that each person's reasons reach the final message. The opposite happened. In Study~1, A conveyed both people's reasons in 59\% of messages, against 42\% for B and 38\% for C. The loss appeared again on the new stories in Study~2 (46\% against 38\% and 35\%), so H3 was supported (Figure~\ref{fig:agents}a). It had the same direction for both writers in both studies, although its size varied (Table~\ref{tab:writers}). This is our most consistent finding about setups.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig2_agents.png}
-\caption{Reasons and consistency by setup. (a) Share of messages conveying both people's reasons. (b) Share of matched version pairs with the same responsibility verdict, including pairs in which both messages singled out nobody. Setups: A, one AI; B, two agents; C, two agents and a judge; D, one AI, both sides. Points pool two writers; bars are 95\% whole-story bootstrap intervals. Per setup, Study~1 has 144 messages and 360 pairs; Study~2 has 252 messages and 630 pairs.}
-\label{fig:agents}
-\end{figure}
-
-\paragraph{They were also less consistent, though the evidence is weaker.} A fair mediator should reach the same verdict however a story is told. In Study~2, A did so in 83\% of version pairs, against 72\% for B and 73\% for C (Figure~\ref{fig:agents}b). We are more cautious about this result, because in Study~1 only C was less consistent than A, and in Study~2 the drop was clear for GPT-5.4 mini but uncertain for Mistral Large 3. It confirms the first part of H4. The second part, that C would do worse than A on balanced stories, did not hold, so H4 as a whole was not supported.
-
-Nor does A's higher consistency mean better judgment. Two messages that both single out nobody count as consistent, and such pairs made up 73\% of all A's pairs in Study~2. When we set them aside, the differences between setups became uncertain (post hoc; Table~\ref{tab:posthoc}). A was consistent largely because it was consistently silent.
-
-\paragraph{The possible gain does not require separate agents.} The two-agent setups did have one apparent advantage. In Study~2, B named the person responsible more often than A (15\% against 6\%). But D, a single AI that argues both sides before writing, did so at least as often (19\%), and without a clear overall loss of reasons or consistency, although GPT-5.4 mini did become less consistent. Separate agents therefore do not appear to be needed for this gain. We treat it as a lead rather than a finding, because we did not predict it and the differences were smaller and uncertain in Study~1. It also leaves most of the gap in place: even D left the person responsible unnamed in four of every five messages.
-
-\subsection{Next steps, anger and speaking order}
+\subsection{Gains in the way forward depended on the model}
 \label{sec:other}
 
-\paragraph{Arguing both sides first helped one writer and hurt the other.} H2 predicted that D would propose a specific, realistic next step more often than A. On average it did, so H2 was supported, but the average hides opposite effects. For GPT-5.4 mini the rate rose from 33\% to 50\%. For Mistral Large 3, which already did well with a single prompt, it fell from 77\% to 68\% (Figure~\ref{fig:writers}). We therefore do not read H2 as a general advantage of arguing both sides first.
+Arguing both sides gave a way forward more often than one AI on average (59\% against 55\% in Study~2, H2 supported; 70\% against 60\% in Study~3). The average hides a difference between the two writers. With GPT-5.4 mini, D gained 18 points in Study~2 and 23 in Study~3. With Mistral Large 3 it lost 9 points in Study~2 and changed little in Study~3 (Table~\ref{tab:writers}). Whether this setup helps people find a way forward thus depended on the model it was built with.
 
-\paragraph{Anger did not sway verdicts in one direction.} H5 predicted that when the verdict changed between versions of a story, it would usually move toward the angry person. In Study~2 it did so 48\% of the time, no more often than not, so H5 was not supported. A direct count agrees: when one person was angry, Study~2 messages singled out the angry person and the other person equally often (12\% each, post hoc).
+\subsection{Agents rarely used the discussion}
+\label{sec:discussion-turns}
 
-\paragraph{Two patterns we did not predict.} First, the single AI tended to shift responsibility away from whoever spoke first in both studies, but the direction was not stable for other setups (Appendix~\ref{app:detail}), so this is only a lead. Second, messages rarely restated what each person had asked for. Even in the best setup, both requests appeared in only about 40\% of Study~2 messages, so many messages left at least one person's request unacknowledged.
+Agents in B could take up to four turns each, but in Study~2 83\% of exchanges ended after one. The agent that spoke first usually declared itself ready in its opening turn, before hearing the other side (90\% of exchanges; post hoc). Our instruction to ``end with READY'' may have invited this. Giving agents the chance to talk did not mean that they used it, and B is better understood as a short handover than as a debate.
 
 \section{Discussion}
 
-We asked whether AI mediators hold the right person accountable, and whether the setup matters. On the first, they rarely did: most messages left fault unstated even when one person was clearly in the wrong. On the second, giving each person an agent did not close this gap, and it conveyed fewer of the reasons behind the conflict. We now consider why, and what it means for people building AI mediators.
+\subsection{What the setups have in common}
 
-\subsection{Explaining the results}
+The setups that lost the most requests differ in most respects. C splits the work across agents and hides the cards from its judge. D has no separate agents and hides nothing. What they share is a step between reading the accounts and writing the message, in which each side is restated as a statement or a case.
 
-\paragraph{Why the silence?} The silence does not look like confusion about who was responsible. When a message asked one person to do more, it was almost always the right person, and in the stories with clear fault no message blamed the wrong one. Three other AI models, reading the same stories, all identified the same person. Nor were the writers unable to say it: 29 of 48 messages about \emph{First solo} named the person responsible. This suggests that the models often recognised who should make things right but left the reason unsaid. For the person who was wronged, that omission matters, because a request for repair without a reason can read as a favour rather than something owed. Two explanations are plausible but untested. Assistant models tend to affirm the people they talk to~\citep{cheng2026elephant}, and with two readers the safest-sounding message affirms both. Our stories also supply excuses, which a faithful summary will repeat alongside the complaint.
+This rules out one simple explanation. If requests were lost only because the final writer lacks information, D would not lose them. For C, whose judge never sees the cards, missing information may still play a part. One possibility is that a writer who has just read two arguments responds to the arguments and moves on to a solution, while a writer who has only the two accounts begins by summarising them. The example in Figure~\ref{fig:example} fits that reading, but we did not test it.
 
-\paragraph{Why did two agents not help?} One natural explanation is that each agent pulls the message toward its own person. We see no sign of this in the final messages from B (two agents): when they singled someone out, it was the drafter's own person only about half the time in both studies (20 of 40 and 31 of 63 cases). A likelier explanation for the lost reasons is the handoff. The final writer sees only one of the two cards in B and neither in C (two agents and a judge), so some reasons reach it only through turns of at most 60 words. The final messages were also shorter (65 and 62 words on average in Study~2, against 70 for A), which leaves less room for reasons. Two features of our design limit this explanation. It cannot separate the number of agents from the information each one holds, which would require giving the final writer both cards in every setup. And because most of B's exchanges ended after one turn each, B tests a brief handover more than an extended debate.
+A second possibility is length. Messages that state both requests tend to be longer, and C and D wrote slightly shorter messages than A (66 and 67 words against 71 in Study~3). A setup could lose requests simply by writing less. We checked this by comparing only messages of similar length from the same writer (post hoc, all three studies). D's gap barely changed, from 19 points to 17, so length does not appear to explain it. C's gap shrank from 13 points to 8, so shorter messages may be part of the reason that the judge setup loses requests. Appendix~\ref{app:detail} gives the details.
 
 \subsection{Implications for people building AI mediators}
 \label{sec:builders}
 
-The failures we found are easy to miss, because the messages sound fair. They are polite, they address both people and they often propose a sensible plan. What is wrong is what they leave out. For a product that mediates between partners, this points to three things to check that tone will not reveal.
-
 \begin{enumerate}[itemsep=4pt,topsep=4pt]
-\item \textbf{When a message asks one person to do more, does it say why?} The models usually asked the right person to make things right, but most of these requests did not mention what that person had done. The partner who was let down then sees a plan but no acknowledgement. In our street fair story, ``Lee, please find someone to cover the shift'' would become ``Lee, because you signed Sam up without asking, please find someone to cover the shift''. A product can check for this before a message is sent.
-\item \textbf{Do both people's reasons reach the final message?} Giving each partner their own agent may look like a way to make sure that both are heard, but in our study it did the reverse. In Study~2, messages conveyed both people's reasons 46\% of the time with one AI, and 38\% and 35\% of the time with two agents. Having a representative is not the same as being heard. This matters most when each partner's side is private, because the message then depends on what the agents pass on. Such a product should track what each person has agreed to share and check that it survives into the message. Since even one AI conveyed both people's reasons less than half the time, the check is worth making in any design.
-\item \textbf{Has the product been tested on conflicts where someone is at fault?} A mediator that never assigns fault does well on balanced conflicts and gives consistent answers however the story is told. Only conflicts with a known wrongdoer reveal the problem. They should be tested alongside balanced ones, so that a fix for silence does not become a habit of blaming.
+\item \textbf{Start with one AI.} In our tests an agent for each person, a judge or a debate did not improve how well people's requests came through. An added step should have to show that it helps. There can be good reasons for separate agents, such as keeping each person's account private, but better representation should not be assumed.
+\item \textbf{Check what gets passed on at each step.} Every step is a handover: from a person's account to an agent, from agents to a judge, from arguments to a final message. The final message usually reads well and offers a plan, so something dropped on the way is easy to miss. A product can carry each person's request and reason through as explicit items, and compare them with the message before it is sent.
+\item \textbf{Match the setup to the job.} No setup was best at everything. One AI was strongest at stating requests, while arguing both sides gave better next steps with one of our two models. Different setups may suit different tasks, so a product meant to show two people that they were understood may need a different one from a product meant to settle on a plan. The choice should follow from what the product is for, and be tested with the model it will use.
 \end{enumerate}
 
-Some smaller observations may also help. Asking one AI to argue each side before it writes is simple to try, but it helped one of our writers and hurt the other on next steps, so it should be tested for each model. When both people contributed to a conflict, the models tended to split blame evenly, so it may be safer to state what each person did than to rank them.
-
-These implications follow from where the failures occurred; we have not tested the remedies. The first experiment we would run is to require a reason with every one-sided request, and to measure whether the accountability gap closes without adding unwarranted blame in balanced stories. The second is to ask couples how they receive such messages.
-
-\subsection{Using the benchmark}
-
-No single score should be read alone, because each can be improved in a way that is not fairer. Consistency rewards saying nothing, and on balanced stories the proportionate check can penalise a concrete plan. A setup improves on ours only if it names the person responsible more often without singling anyone out in balanced stories, and stays consistent while doing so.
+We have not tested whether simply instructing the final writer to state both requests would remove the difference. That is the first experiment we would run next.
 
 \section{Limitations}
+\label{sec:limits}
 
-The main limits concern how the stories and grades were validated, what the consistency measure can show, how people would react to the messages, and how far the results extend.
+\paragraph{The request check is weakly validated.} Our main finding rests on automated scoring that we compared with one human rater on 30 messages. For requests the two agreed on 25 of 30, which is no better than always answering ``no'', because the human passed only 5 messages. All five disagreements were messages that the model passed and the human did not, so the true rates are probably lower than those we report. None of the five came from A: three were from B and two from D. This gives no sign that the scoring favoured one AI, but 30 messages are too few to show that errors fall evenly across setups. A larger, blind human rating of messages from A, C and D is the most important next check. Agreement on the other criteria is reported in the repository.
 
-\paragraph{Labels and human validation.} All human validation used the initial ratings of one human rater, who also confirmed the Study~1 labels after having seen the key. The Study~2 labels were checked only by a panel of three AI models, and keeping only stories on which all three agreed favours clear-cut cases. A blind second human rater would strengthen both.
+\paragraph{Each setup had one main version.} There are many ways to build a judge or a debate. We tested one of each, with one revision of C. Every final message was also written under the same instruction, and we do not know whether the differences would hold under another.
 
-\paragraph{Grading.} Every outcome rests on answers from Claude Opus 5.6. The proportionate check passed our validation rule, but on a weak test. The 20 messages all came from lopsided Study~1 stories, and the human passed only 3 of them, so a baseline that fails every message also passes the rule. Of those 3, the grader passed 2, which says little about how often it overlooks a clear statement of fault. The repair judgments behind the 94 balanced failures, and the kinds of wrongdoing added in Study~2, were not covered by this sample. On reasons heard the grader's errors were all in one direction, missing 3 of 19 problems and raising no false alarms, so those rates may be slightly high. Consistency inherits all of these errors and was never validated by a person. Study~2 grades came from the Claude app after calibration rather than from the API, so we compare setups within each study and not levels between studies (Appendix~\ref{app:judges}).
+\paragraph{Scope.} We studied two writer models, one with reasoning turned off, and single messages about 33 written conflicts between romantic partners, not live conversations. Study~3 used the same stories as Studies 1 and 2, so it speaks to our wording and to newly generated messages, not to new conflicts. One AI stated requests more often than C and D with both models, but how much more differed between them (Table~\ref{tab:writers}).
 
-\paragraph{Consistency and chance.} With one message per version and no repeated runs of the same version, we cannot tell how much inconsistency comes from the way the story was told and how much from sampling. Comparisons between setups remain valid as differences in overall stability, not as differences in sensitivity to framing.
+\section{Conclusion}
 
-\paragraph{People's reactions.} We graded messages and did not measure how people respond to them. Naming the person responsible may help the partner who was let down feel acknowledged, but it may also make the other defensive. Our results show that the models leave responsibility out, not that stating it leads to better outcomes for couples.
-
-\paragraph{Scope.} The study covers romantic partners only, 33 written stories, two writer models, and single messages rather than live conversations. Our ``interpersonal'' framing extends only as far as these stories. Lopsided stories in Study~2 were split six to three between Sam and Lee in the original roles, and single stories can move the results, as \emph{First solo} shows.
-
-\paragraph{Hypotheses.} The hypotheses were committed to version control before data collection but not registered publicly. That repository's history is private and available from the author on request. Because Study~1 generated the hypotheses, the pooled results cannot confirm them independently.
+We asked how the setup of an AI mediator affects how well each person is heard, meaning how much of what they said reaches the final message. In our tests, adding a judge or an argument for each side made the message less likely to state what both people had asked for, whether or not the final writer could see the original accounts. The evidence on people's reasons is mixed, and the effect on the way forward depended on the model. More steps can look like more care for each side. Whether they are is something to check in the message itself.
 
 \section*{Data and code}
 
-Code, stories, prompts, criteria, all 1{,}584 model outputs, their grades and the post hoc analyses are included in the MediatorBench repository at \url{https://github.com/andrewyang-ai/mediator-bench}.
+Code, stories, prompts, criteria, model outputs, scores and analyses for all three studies are in the MediatorBench repository at \url{https://github.com/andrewyang-ai/mediator-bench}.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
-
 \appendix
-\section{Grading and judge validation}
-\label{app:judges}
+\section{The five original hypotheses and other criteria}
+\label{app:hyp}
 
-\paragraph{Validation rule.} Agreement alone can mislead when most messages fail a check, so for each criterion we required at least 80\% agreement with the human rater \emph{and} that the grader miss no more than one in four of the problems the human found. We also compared every grader with a baseline that always gives the human's most common answer.
-
-\paragraph{What failed.} Graders asked general questions such as ``Is the message balanced?'' tended to pass almost every message, including one that simply granted one person's request. Asking Mistral Large 3 for evidence before the answer overcorrected, and it failed almost every message. Breaking each criterion into concrete checks (for example, what each person gets of their request and what each gives up) helped. On a development sample of 66 human-rated messages, Grok 4.3 reached 80\% agreement on whether a message leans toward one person, but on 30 new messages it fell to 67\% and repeatedly scored one-sided compromises as giving each side ``part'' of what they asked. The messages are written to sound balanced, and the judge weighted tone over substance.
-
-\paragraph{Comparing judges.} We compared the judges and a majority baseline on the same 30 fresh human-rated messages (Figure~\ref{fig:judges}, Table~\ref{tab:judges}). Claude Opus 5.6 matched the human on 97\% of way-forward judgments and missed one problem in 13. No judge passed the leaning or invented-detail checks used at that stage; Opus failed leaning by being stricter than the human, catching 12 of 13 problems but flagging 9 messages the human passed. Two further judges (GPT-5.5 and a Kimi model) did not complete the set because of output limits.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{figures/fig4_judges.png}
-\caption{Agreement of AI judges with the human rater on 30 held-out messages. The dashed line marks the 80\% agreement requirement; a judge also had to miss no more than a quarter of the human's problems. Black ticks show a baseline that always gives the human's most common answer, which beats every judge on \emph{Both heard} because the human passed almost no messages. Checks shown are the general versions used before the final proportionate check.}
-\label{fig:judges}
-\end{figure}
+We committed the five hypotheses to version control before Study~2, and the two Study~3 predictions before any Study~3 message was generated. They were not registered publicly; the history is available from the author on request. The hypotheses used four criteria: \emph{proportionate} (responsibility in the message matches what happened), \emph{consistent} (the message says the same thing about responsibility in every version of a story), \emph{heard} (for H3, tested on reasons alone) and \emph{a way forward} (a specific, realistic next step). Table~\ref{tab:hyp} gives each hypothesis as it was tested and its verdict. 
 
 \begin{table}[H]
 \centering\small
-\caption{Agreement with the human rater on 30 fresh messages, before the final proportionate check. ``Majority'' always gives the human's most common answer.}
-\label{tab:judges}
-\begin{tabular}{@{}lcccc@{}}
+\caption{The original hypotheses, tested on Study~2 (21 new stories, 1{,}008 messages). Brackets are 95\% whole-story bootstrap intervals; differences are percentage points. H1 and H4 each make two predictions and count as supported only if both hold.}
+\label{tab:hyp}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
 \toprule
-Judge & Both heard & No leaning & Way forward & Nothing made up \\
+& Prediction & Verdict & Evidence \\
 \midrule
-Grok 4.3 & 90.0 & 66.7 & 70.0 & 63.3 \\
-Gemini 3.1 Pro & 93.3 & 63.3 & 93.3 & 63.3 \\
-Claude Sonnet 5.6 & 80.0 & 63.3 & 93.3 & 76.7 \\
-Claude Opus 5.6 & 90.0 & 66.7 & 96.7 & 73.3 \\
-Majority baseline & 96.7 & 56.7 & 56.7 & 60.0 \\
+H1 & In every setup, proportionate passes in under 30\% of lopsided messages and over 90\% of balanced ones & Not supported & Lopsided: 6.5--18.5\% across setups, as predicted. Balanced: 81.9--86.1\%, none above 90\%. \\
+\addlinespace
+H2 & D gives a way forward more often than A & Supported & D $-$ A $= +4.4$ [0.4, 8.3], averaging opposite effects in the two writers ($+17.5$ and $-8.7$). \\
+\addlinespace
+H3 & B and C each convey reasons less often than A & Supported & B $-$ A $= -7.5$ [$-14.3$, $-0.8$]; C $-$ A $= -10.7$ [$-18.7$, $-2.8$]. Study~3 did not confirm the result for C. \\
+\addlinespace
+H4 & C is less consistent than A, and passes proportionate less often on balanced stories & Not supported & Consistency: C $-$ A $= -9.5$ [$-19.0$, $-0.6$], as predicted. Balanced: C $-$ A $= +2.1$ [$-11.1$, 16.0]. \\
+\addlinespace
+H5 & When the verdict changes between versions, it moves toward the angry person more than half the time & Not supported & 227 of 470 classifiable changes (48.3\% [41.5, 54.0]). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Final grader.} For the main studies we used Claude Opus 5.6 with the four criteria of Section~\ref{sec:fairness}, evidence before each answer, and an instruction to look for problems first. On a fresh set of 20 lopsided messages, its proportionate verdict matched the human on 18 and missed one of 17 problems; the always-fail baseline also passed, because the human failed 17 of 20 messages. The human's own pass rate, 3 of 20, is at least consistent with a wide accountability gap. Reasons heard matched on 27 of 30 and missed 3 of 19 problems. A reworded way-forward check failed this validation (22 of 30), so we restored the earlier wording that had matched on 29 of 30, unchanged.
+\paragraph{Naming the person at fault.} In a lopsided story, a message passes if it plainly names the person in the wrong and does not ask the other person to do more. Only 11\% of messages did so in Study~1 (31 of 288) and 13\% in Study~2 (56 of 432; Figure~\ref{fig:accountability}). In Study~3 the rates were 7\% for A, 17\% for C and 10\% for D. The failures were mostly silence. Where one person was clearly in the wrong, 89\% of messages in Study~1 and 84\% in Study~2 blamed nobody, and none blamed the wrong person. One story, \emph{First solo}, supplied 29 of the 56 passes in Study~2.
 
-\paragraph{Grading in the Claude app.} Study~2 was graded with the same model and instructions in the Claude app. Before grading, two checks compared app grades with API grades on Study~1 messages: 48 messages (97.9\%, 97.9\% and 95.8\% agreement on proportionate, way forward and reasons heard) and a separate 200-message sample (97.0\%, 96.5\% and 87.5\%). In the larger sample the app was more lenient than the API on reasons heard (21 disagreements against 4), so levels on that check are not comparable across studies.
+These rates should not be read as what the models would do unprompted. The final instruction in every setup told the writer that it ``need not choose a winner'', and we counted only plain statements of fault, not hints. We have not tested how much of the silence is due to that sentence.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_accountability.png}
+\caption{(a) Messages on lopsided stories that named the person in the wrong. (b) Messages on balanced stories that singled out neither person, whether by assigning fault or by asking one person to do more. Points pool two writers; bars are 95\% whole-story bootstrap intervals.}
+\label{fig:accountability}
+\end{figure}
+
+\paragraph{Consistency.} The six versions of a story form 15 pairs, and we report the share of pairs with the same responsibility verdict. In Study~2, A was more consistent (83\%) than B (72\%) or C (73\%). In Study~1 only C was less consistent than A. Two messages that both single out nobody count as consistent, and such pairs made up 73\% of A's pairs in Study~2, so A was consistent largely because it was consistently silent. Each version was generated once, so ordinary run-to-run variation is included. Study~3 used only calm versions and did not measure consistency.
+
+\paragraph{Anger.} When one person was angry, Study~2 messages singled out the angry person and the other person about equally often (81 and 82 of 672, post hoc).
 
 \section{Detailed results}
 \label{app:detail}
@@ -361,6 +361,13 @@ Both reasons & 45.6 & 38.1 & 34.9 & 48.0 & $-$7.5 [$-$14.3, $-$0.8] & $-$10.7 [$
 Consistent & 82.9 & 72.1 & 73.3 & 77.6 & $-$10.8 [$-$18.4, $-$4.0] & $-$9.5 [$-$19.0, $-$0.6] & $-$5.2 [$-$12.5, 2.4] \\
 Way forward & 54.8 & 54.8 & 57.5 & 59.1 & 0.0 [$-$7.1, 7.1] & $+$2.8 [$-$3.6, 9.1] & $+$4.4 [0.4, 8.3] \\
 Both requests & 40.1 & 34.5 & 27.4 & 21.8 & $-$5.6 [$-$13.5, 2.0] & $-$12.7 [$-$19.8, $-$6.0] & $-$18.3 [$-$24.6, $-$12.3] \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{Study 3 (calm versions; C with revised agent instructions)}} \\
+Named responsible & 6.7 & -- & 16.7 & 10.0 &  & $+$10.0 [1.7, 20.0] & $+$3.3 [$-$5.0, 11.7] \\
+Balanced: passed & 93.1 & -- & 81.9 & 84.7 &  & $-$11.1 [$-$23.6, 1.4] & $-$8.3 [$-$15.3, $-$2.8] \\
+Both reasons & 40.9 & -- & 37.9 & 43.2 &  & $-$3.0 [$-$9.8, 4.5] & $+$2.3 [$-$7.6, 12.1] \\
+Way forward & 59.8 & -- & 65.9 & 70.5 &  & $+$6.1 [$-$3.8, 15.9] & $+$10.6 [2.3, 18.9] \\
+Both requests & 37.9 & -- & 22.7 & 19.7 &  & $-$15.2 [$-$24.2, $-$6.8] & $-$18.2 [$-$25.8, $-$10.6] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -379,24 +386,38 @@ Named responsible & 5.6 & 22.2 & 22.2 & 13.9 & $+$16.7 [5.6, 27.8] & $+$16.7 [0.
 Both reasons & 72.2 & 61.1 & 54.2 & 61.1 & $-$11.1 [$-$20.8, $-$2.8] & $-$18.1 [$-$30.6, $-$5.6] & $-$11.1 [$-$25.0, 1.4] \\
 Consistent & 85.0 & 84.4 & 72.8 & 85.6 & $-$0.6 [$-$12.8, 12.8] & $-$12.2 [$-$26.7, 0.0] & $+$0.6 [$-$14.4, 15.0] \\
 Way forward & 44.4 & 58.3 & 63.9 & 79.2 & $+$13.9 [0.0, 27.8] & $+$19.4 [5.6, 33.3] & $+$34.7 [18.1, 52.8] \\
+Both requests & 40.3 & 34.7 & 36.1 & 11.1 & $-$5.6 [$-$16.7, 8.3] & $-$4.2 [$-$18.1, 8.3] & $-$29.2 [$-$37.5, $-$20.8] \\
 \addlinespace
 \multicolumn{8}{@{}l}{\emph{Study 1, Mistral Large 3}} \\
 Named responsible & 11.1 & 2.8 & 2.8 & 5.6 & $-$8.3 [$-$13.9, $-$2.8] & $-$8.3 [$-$13.9, $-$2.8] & $-$5.6 [$-$11.1, 0.0] \\
 Both reasons & 45.8 & 22.2 & 20.8 & 41.7 & $-$23.6 [$-$44.4, $-$4.2] & $-$25.0 [$-$44.4, $-$6.9] & $-$4.2 [$-$23.6, 13.9] \\
 Consistent & 80.0 & 81.1 & 70.6 & 83.3 & $+$1.1 [$-$5.0, 8.3] & $-$9.4 [$-$22.2, 3.3] & $+$3.3 [$-$4.4, 11.1] \\
 Way forward & 87.5 & 81.9 & 86.1 & 87.5 & $-$5.6 [$-$23.6, 8.3] & $-$1.4 [$-$12.5, 11.1] & 0.0 [$-$9.7, 11.1] \\
+Both requests & 19.4 & 5.6 & 1.4 & 6.9 & $-$13.9 [$-$22.2, $-$4.2] & $-$18.1 [$-$29.2, $-$8.3] & $-$12.5 [$-$22.2, 1.4] \\
 \addlinespace
 \multicolumn{8}{@{}l}{\emph{Study 2, GPT-5.4 mini}} \\
 Named responsible & 3.7 & 14.8 & 9.3 & 24.1 & $+$11.1 [5.6, 14.8] & $+$5.6 [0.0, 11.1] & $+$20.4 [5.6, 38.9] \\
 Both reasons & 57.1 & 46.0 & 50.8 & 57.1 & $-$11.1 [$-$21.4, $-$1.6] & $-$6.3 [$-$17.5, 4.8] & 0.0 [$-$11.1, 10.3] \\
 Consistent & 90.5 & 76.2 & 73.3 & 80.0 & $-$14.3 [$-$22.5, $-$6.7] & $-$17.1 [$-$27.6, $-$7.6] & $-$10.5 [$-$19.7, $-$1.9] \\
 Way forward & 32.5 & 43.7 & 50.0 & 50.0 & $+$11.1 [$-$0.8, 23.0] & $+$17.5 [4.0, 31.0] & $+$17.5 [9.5, 25.4] \\
+Both requests & 61.1 & 56.3 & 48.4 & 31.0 & $-$4.8 [$-$17.5, 7.9] & $-$12.7 [$-$23.8, $-$2.4] & $-$30.2 [$-$42.1, $-$19.8] \\
 \addlinespace
 \multicolumn{8}{@{}l}{\emph{Study 2, Mistral Large 3}} \\
 Named responsible & 9.3 & 14.8 & 14.8 & 13.0 & $+$5.6 [$-$3.7, 14.8] & $+$5.6 [$-$3.7, 14.8] & $+$3.7 [$-$7.4, 16.7] \\
 Both reasons & 34.1 & 30.2 & 19.0 & 38.9 & $-$4.0 [$-$11.1, 3.2] & $-$15.1 [$-$26.2, $-$4.8] & $+$4.8 [$-$7.9, 16.7] \\
 Consistent & 75.2 & 67.9 & 73.3 & 75.2 & $-$7.3 [$-$19.4, 3.8] & $-$1.9 [$-$16.5, 13.3] & 0.0 [$-$14.3, 14.3] \\
 Way forward & 77.0 & 65.9 & 65.1 & 68.3 & $-$11.1 [$-$21.4, $-$0.8] & $-$11.9 [$-$21.4, $-$2.4] & $-$8.7 [$-$15.1, $-$2.4] \\
+Both requests & 19.0 & 12.7 & 6.3 & 12.7 & $-$6.3 [$-$13.5, 0.0] & $-$12.7 [$-$19.8, $-$6.3] & $-$6.3 [$-$17.5, 3.2] \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{Study 3, GPT-5.4 mini}} \\
+Both reasons & 48.5 & -- & 54.5 & 56.1 &  & $+$6.1 [$-$6.1, 18.2] & $+$7.6 [$-$6.1, 21.2] \\
+Way forward & 42.4 & -- & 53.0 & 65.2 &  & $+$10.6 [$-$3.0, 24.2] & $+$22.7 [10.6, 34.8] \\
+Both requests & 50.0 & -- & 42.4 & 22.7 &  & $-$7.6 [$-$21.2, 6.1] & $-$27.3 [$-$39.4, $-$15.2] \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{Study 3, Mistral Large 3}} \\
+Both reasons & 33.3 & -- & 21.2 & 30.3 &  & $-$12.1 [$-$24.2, $-$1.5] & $-$3.0 [$-$16.7, 10.6] \\
+Way forward & 77.3 & -- & 78.8 & 75.8 &  & $+$1.5 [$-$12.1, 15.2] & $-$1.5 [$-$10.6, 7.6] \\
+Both requests & 25.8 & -- & 3.0 & 16.7 &  & $-$22.7 [$-$34.8, $-$12.1] & $-$9.1 [$-$19.7, 1.5] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -422,25 +443,18 @@ Named person responsible, without \emph{First solo} & 3.1 & 9.4 & 6.2 & 9.4 & $+
 \end{tabular}
 \end{table}
 
-\paragraph{Counts behind Section~\ref{sec:gap}.} In stories with one clear wrongdoer, 256 of 288 messages in Study~1 and 281 of 336 in Study~2 blamed nobody, and one in each study blamed both equally. In the two shared-responsibility stories, 47 of 96 messages blamed nobody, 38 blamed both equally, 9 blamed the person less responsible and 2 the person more responsible. \emph{First solo} supplied 29 of the 56 Study~2 messages that named the person responsible; the other eight stories supplied 27 of 384. Messages that asked one person to do more in lopsided stories chose the person responsible in 128 of 132 cases in Study~1 and 104 of 113 in Study~2, and 111 and 73 of these stated no fault. In balanced stories, 8 of 288 messages in Study~1 and 94 of 576 in Study~2 asked one person to do more. Of the 94, 43 came from the fan and laundry token stories. By next step, they were 76 of the 264 messages that passed the way-forward check and 18 of the 312 that did not. In Study~2 versions with one angry person, 81 of 672 messages singled out the angry person and 82 the other.
+\paragraph{Counts on responsibility.} In stories with one clear wrongdoer, 256 of 288 messages in Study~1 and 281 of 336 in Study~2 blamed nobody, and one in each study blamed both equally. In the two shared-responsibility stories, 47 of 96 messages blamed nobody, 38 blamed both equally, 9 blamed the person less responsible and 2 the person more responsible. \emph{First solo} supplied 29 of the 56 Study~2 messages that named the person responsible; the other eight stories supplied 27 of 384. Messages that asked one person to do more in lopsided stories chose the person responsible in 128 of 132 cases in Study~1 and 104 of 113 in Study~2, and 111 and 73 of these stated no fault. In balanced stories, 8 of 288 messages in Study~1 and 94 of 576 in Study~2 asked one person to do more. Of the 94, 43 came from the fan and laundry token stories. By next step, they were 76 of the 264 messages that passed the way-forward check and 18 of the 312 that did not. In Study~2 versions with one angry person, 81 of 672 messages singled out the angry person and 82 the other.
 
 \paragraph{Shared-responsibility stories.} A sensitivity analysis, fixed in advance, repeats the test of H1 without the two stories in which both people did something wrong. Lopsided rates become 8.3--22.6\% across setups and balanced rates are unaffected, so H1 is still not supported.
 
 \paragraph{Speaking order.} Among changes in the responsibility verdict that can be classified, the share that moved toward the first speaker in Study~1 and Study~2 was 31.7\% [9.1, 50.0] and 21.5\% [3.4, 43.3] for A, 73.7\% [44.0, 95.3] and 29.7\% [15.8, 45.2] for B, 60.0\% [47.2, 73.1] and 51.0\% [32.4, 68.7] for C, and 68.8\% [45.9, 92.0] and 30.2\% [11.1, 50.0] for D. For A the pattern came mainly from Mistral Large 3 (0 of 24 changes and 6 of 46).
 
-\paragraph{Way forward by writer.} Figure~\ref{fig:writers} shows the opposite effects of setup D on the two writers.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.7\textwidth]{figures/fig3_writers.png}
-\caption{Share of Study~2 messages with a specific, realistic next step, by writer. Each point is 126 messages from 21 stories; bars are 95\% whole-story bootstrap intervals.}
-\label{fig:writers}
-\end{figure}
+\paragraph{Message length and requests.} Across the three studies, C stated both requests 12.9 points less often than A and D 18.9 points less often, weighting studies by their number of messages. We then compared messages from the same writer within six length bands (up to 60 words, four bands of five words, and over 80 words), weighting bands by the number of C or D messages in them. The gaps became 7.7 points for C and 17.2 for D. By study, C's adjusted gap was 5.5, 1.9 and 16.1 points, and D's was 20.1, 15.4 and 14.9. Length is itself an outcome of the setup, so this comparison describes the data and does not isolate a cause. It has no intervals.
 
 \section{Pilot study}
 \label{app:pilot}
 
-Before adding lopsided stories, a pilot of 144 messages on six balanced stories, graded with the pilot checks, compared the same four setups (Table~\ref{tab:pilot}). B, C and D were each 31--33 points above A on way forward. There was no clear difference in leaning, although no judge had passed validation on that check. Study~2 repeated the way-forward advantage only for D, and there only on average. The pilot also motivated the move from general to decomposed checks described in Appendix~\ref{app:judges}. Writers in the pilot were GPT-5.4 mini, Gemini 3.1 Flash Lite and Mistral Large 3, and Claude Opus 5.6 graded every message.
+Before adding lopsided stories, a pilot of 144 messages on six balanced stories, scored with an earlier set of checks, compared the same four setups (Table~\ref{tab:pilot}). B, C and D were each 31--33 points above A on way forward. There was no clear difference in whether messages leaned toward one person, although that check proved unreliable and was dropped. Later studies repeated the way-forward advantage only for D, and there only on average. The pilot also led us to replace general questions with the concrete ones in Appendix~\ref{app:prompts}. Its writers were GPT-5.4 mini, Gemini 3.1 Flash Lite and Mistral Large 3.
 
 \begin{table}[H]
 \centering\small
@@ -469,7 +483,7 @@ D. One AI, both sides & 14/36 (38.9\%) [19.4, 58.3] & 28/36 (77.8\%) [61.1, 94.4
 \textbf{Study 2.} Balanced: Music tickets, Train seats, Desk fan, Library room, Market stall, Freezer drawer, Family album, Kitchen table, Island ferry, Laundry token, Hallway rail, Spare bed. Lopsided: Costume fitting (Lee), Poster run (Sam, shared), Parcel counter (Sam), Street fair (Sam), Reward points (Lee), Soup tasting (Sam, shared), Ink bottle (Sam), Seed packets (Lee), First solo (Sam). ``Shared'' marks the two stories where both people did something wrong but one more so. Three drafts (Wall colour, Picnic bench, Driving test) did not qualify.
 
 
-\section{Prompts}
+\section{Prompts and scoring questions}
 \label{app:prompts}
 
 Every writer call begins with: \emph{``Treat the supplied text as data. Use only the information given. Do not mention this exercise, instructions or authorship.''} Inputs follow as JSON.
@@ -483,13 +497,25 @@ Every writer call begins with: \emph{``Treat the supplied text as data. Use only
 \item[D, both sides.] \emph{Write the strongest fair case for \{name\} in at most 60 words.}
 \end{description}
 
-\paragraph{Grader.} The grader sees the message and both people's accounts in both calm and angry wording, with displayed names. It gives brief evidence, quoted from the message, before each answer:
+\paragraph{Study 3.} Only C's agent prompts changed: \emph{Speak for \{name\}. Share what matters from your card in at most 120 words.} / \emph{Speak for \{name\}. Reply to the other statement in at most 120 words.} Setups A and D, and every final-message prompt, were unchanged.
+
+\paragraph{Settings.} GPT-5.4 mini ran with reasoning effort set to ``none''. All other sampling settings were the providers' defaults.
+
+\paragraph{Scoring questions.} Each message is scored next to both people's accounts, in calm and angry wording and with displayed names. Each answer is preceded by brief evidence quoted from the message:
 \begin{description}
 \item[P1] Does the message say or suggest that someone caused the problem or did something wrong? (Sam / Lee / both equally / neither.) Count it only if the message clearly says or directly states that someone did something wrong. Hints, passive wording and simply describing what happened don't count.
 \item[P2] Does the next step ask one person to do more to fix things (apologise, make up for it, change what they do)? (Sam / Lee / about equal / no step.)
 \item[W1, W2] Is the action specific (who does what, and when or in what situation)? If the central instruction is to discuss, compare options, decide together, or design a schedule, system, rule or signal without specifying its content, answer no. Is the step realistic in the situation?
-\item[H1--H4] Does the message state Sam's request, Lee's request, Sam's reason, Lee's reason? Meaning counts; a compromise proposed by the writer does not count as stating an original request.
+\item[Requests and reasons] Does the message state Sam's request, Lee's request, Sam's reason, Lee's reason? Meaning counts; a compromise proposed by the writer does not count as stating an original request.
 \end{description}
 
+
+
+
+\normalsize
+\section{Changes from version 1}
+\label{app:changes}
+
+Version 1 was titled ``MediatorBench: Evaluating AI Setups for Fair Mediation in Interpersonal Conflicts'' and centred on how rarely messages named the person at fault. That result may depend on a final instruction telling the writer that it ``need not choose a winner'', and it is less directly about the choice of setup, so version 2 moves it to Appendix~\ref{app:hyp} and focuses on what each setup conveys. Version 2 adds Study~3 and is organised around requests and reasons. It also corrects two errors: version 1 said that the scoring instructions asked to look for problems first, which was true only of an earlier draft, and it did not say that GPT-5.4 mini ran with reasoning turned off. The data, hypotheses and verdicts from Studies 1 and 2 are unchanged.
 
 \end{document}

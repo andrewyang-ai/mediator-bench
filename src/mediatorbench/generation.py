@@ -1,13 +1,48 @@
 """Matched assignments and stateless writer calls. The callable can replay saved turns."""
 
+from collections import defaultdict
 from itertools import product
 import json
+import random
 import re
 
-from .dataset import PEOPLE, SETUPS, WRITERS, cards, read_json
+from .dataset import CALM_SETUPS, PEOPLE, SETUPS, SOURCES, WRITERS, cards, read_json
 
 
-def schedule(study, stories, setups=SETUPS, writers=WRITERS):
+def calm_schedule(stories, setups, writers):
+    """Keep the source story indices for name swaps and shuffle story/order blocks."""
+    if not set(setups) <= set(CALM_SETUPS):
+        raise ValueError("Study 3 uses setups A, C and D")
+    blocks = defaultdict(dict)
+    for source in SOURCES:
+        deck = {k: v for k, v in stories.items() if v["source_study"] == source}
+        for job in schedule(source, deck, CALM_SETUPS, writers):
+            if job["angry"] is None:
+                block = blocks[job["story"], job["first"]]
+                block[job["model"], job["setup"]] = dict(job, source_study=source)
+    rng = random.Random(510578)
+    order = list(blocks.values())
+    rng.shuffle(order)
+    index = 0
+    for block in order:
+        models, conditions = list(writers), list(CALM_SETUPS)
+        rng.shuffle(models)
+        rng.shuffle(conditions)
+        for model in models:
+            for setup in conditions:
+                index += 1
+                if setup in setups:
+                    yield dict(block[model, setup], id=f"study3-{index:04d}")
+            conditions.reverse()
+
+
+def schedule(study, stories, setups=None, writers=WRITERS):
+    """Yield matched assignments for a study, without making model calls."""
+    if study == "study3":
+        yield from calm_schedule(stories, CALM_SETUPS if setups is None else setups, writers)
+        return
+    if setups is None:
+        setups = SETUPS
     # Keep the original index for name swaps even when selecting a single setup.
     for (index, title), setup, model in product(enumerate(stories), setups, writers):
         s = SETUPS.index(setup) if setup in SETUPS else len(SETUPS)
@@ -83,6 +118,8 @@ def compose(job, cards, ask):
 
 def generate(job, story, complete):
     prompts = read_json("prompts/writers.json")
+    if "source_study" in job:
+        prompts.update(prompts["study3"])
     turns = []
 
     def ask(stage, model, data, name=""):
