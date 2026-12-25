@@ -8,17 +8,41 @@ A benchmark for how the setup of an AI mediator affects how well each person is 
 
 Andrew C. Yang, 2026 · [Zenodo](https://doi.org/10.5281/zenodo.25588385)
 
-## Why
+## The question
 
-A mediator hears two accounts of a disagreement and writes one message for two readers. Little work directly compares ways to set up that mediator. If two people want different things, will the message tell each of them what the other asked for and why?
+Two partners disagree, and both turn to an AI for help. It hears both sides and writes them one message. Does that message tell each person what the other wants, and why?
+
+That may depend on how the AI is set up. One AI can read both sides and reply. Each person can have their own AI agent. A judge can listen to both agents. MediatorBench gives each setup the same conflicts and compares the messages.
+
+**An example from the benchmark.** Two partners practise Spanish on a 15-minute walk. One wants Spanish the whole way. The other wants to start with a workbook dialogue, then switch to English.
+
+| Setup | What the message said | Both requests stated? |
+| --- | --- | :---: |
+| One AI | "Lee, you’d like to start with the workbook dialogue, then switch to English. Sam, you’d prefer full Spanish for the whole walk." | Yes |
+| Two agents and a judge | "you both want to balance Spanish practice with conversation" | No |
+
+Both messages went on to suggest a similar plan. Only the first told each person what the other had asked for.
 
 ## Key findings
 
-- **One AI writing directly stated both requests most often.** Across studies it did so in 30–40% of messages, compared with 19–27% with a judge and 9–22% when one AI argued both sides first.
-- **Evidence on reasons was mixed.** Two agents with a judge conveyed both reasons less often than one AI in Studies 1 and 2. The Study 3 comparison was inconclusive.
-- **Gains in a way forward depended on the writer.** Arguing both sides first helped GPT-5.4 mini propose a specific, realistic next step. Mistral Large 3 showed no consistent gain.
+**The simplest setup passed on people's requests most often.** Adding agents, a judge or a debate did not help.
+
+| Setup | How it works | States both people's requests | Conveys both people's reasons |
+| --- | --- | :---: | :---: |
+| **A · One AI** | Reads both sides, then writes | **30–40%** | 41–59% |
+| **B · Two agents** | One per person; they talk, then write together | 20–35% | 38–42% |
+| **C · Two agents and a judge** | The judge hears only the agents, then writes | 19–27% | 35–38% |
+| **D · One AI, both sides** | Argues each person's case, then writes | 9–22% | 43–51% |
+
+Each range shows the lowest and highest result across the studies. Setup B was tested in two studies and the others in three.
+
+- **Even the best setup often fell short.** One AI still left out at least one person's request in most of its messages.
+- **Reasons were less clear-cut.** The judge setup conveyed both reasons less often than one AI in the first two studies, but the third was inconclusive.
+- **Arguing both sides sometimes led to a better next step.** Whether it did depended on the AI model.
 
 ![Shares of messages stating both requests and conveying both reasons, by study and setup, with 95% intervals](paper/figures/fig_conveyed.png)
+
+*Higher is better. Each point is one study's result, and the vertical lines show the uncertainty (95% intervals).*
 
 ## What's in the benchmark
 
